@@ -469,6 +469,8 @@ function bibleIndex() {
   const h = `${crumbs([["Home", "/"], ["Bible", "/bible"]])}
 <h1>Read the Bible online <span class="badge">${VERSION}</span></h1>
 <p class="sub">The complete King James Version — 66 books, 1,189 chapters, 31,102 verses. Every verse has its own page with context, cross references, and Greek/Hebrew key words.</p>
+<h2>Start here</h2>
+<p class="sub"><a href="/bible/luke/2">Luke 2</a> · <a href="/bible/luke/2/11">Luke 2:11</a> · <a href="/bible/luke/2/10-11">Luke 2:10-11</a> · <a href="/bible/john/3/16">John 3:16</a> · <a href="/bible/psalms/23">Psalm 23</a> · <a href="/verses-about/christmas">Christmas</a> · <a href="/verses-about/david-and-goliath">David and Goliath</a> · <a href="/verses-about/el-shaddai">El Shaddai</a> · <a href="/verses-about/king-of-kings">King of Kings</a> · <a href="/verses-about/god-most-high">God Most High</a></p>
 <h2>Old Testament — ${ot.length} books</h2>${list(ot)}
 <h2>New Testament — ${nt.length} books</h2>${list(nt)}
 <h2>Verse of the day</h2>

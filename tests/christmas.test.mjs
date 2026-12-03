@@ -53,6 +53,9 @@ describe("christmas section", { concurrency: 1 }, () => {
       assert.ok(hub.body.includes('href="/christmas/names-of-jesus-isaiah-9-6"'));
       assert.ok(!hub.body.includes("isaiah-christmas-prophecy"));
       assert.ok(!hub.body.includes("<h2>The People of Christmas"));
+      assert.ok(hub.body.includes('href="/#signup"'));
+      assert.ok(!hub.body.includes("Dillon"));
+      assert.ok(!hub.body.includes("point this at"));
       assert.ok(types(hub.body).includes("CollectionPage"));
       assert.ok(types(hub.body).includes("BreadcrumbList"));
 
@@ -158,6 +161,12 @@ describe("christmas section", { concurrency: 1 }, () => {
       const birth = render({ kind: "topic", topic: "birth-of-jesus" });
       assert.equal(birth.status, 301);
       assert.equal(birth.headers.Location, "/christmas/bible-verses-about-the-birth-of-jesus");
+      const eve = render({ kind: "topic", topic: "christmas-eve" });
+      assert.equal(eve.status, 301);
+      assert.equal(eve.headers.Location, "/christmas/christmas-eve-bible-reading");
+      const nativity = render({ kind: "topic", topic: "the-nativity" });
+      assert.equal(nativity.status, 301);
+      assert.equal(nativity.headers.Location, "/christmas/the-christmas-story");
       const xmas = render({ kind: "topic", topic: "xmas" });
       assert.equal(xmas.status, 301);
       assert.equal(xmas.headers.Location, "/verses-about/christmas");

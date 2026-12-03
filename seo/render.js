@@ -1594,9 +1594,11 @@ export function render(q = {}) {
   if (kind === "search") return searchPage(q.q);
   if (kind === "topic") {
     const slug = String(q.topic || "").toLowerCase();
-    // Was a Christmas-topic alias. The birth-of-Jesus guide now lives under
-    // /christmas, so this old URL follows it instead of the 12-verse topic page.
+    // Former Christmas-topic aliases. Each now follows the matching guide
+    // instead of the 12-verse topic page.
     if (slug === "birth-of-jesus") return redirect("/christmas/bible-verses-about-the-birth-of-jesus");
+    if (slug === "christmas-eve") return redirect("/christmas/christmas-eve-bible-reading");
+    if (slug === "the-nativity") return redirect("/christmas/the-christmas-story");
     const t = TOPIC_BY_SLUG.get(slug);
     if (!t) return notFound();
     if (t.slug !== slug) return redirect(`/verses-about/${t.slug}`);

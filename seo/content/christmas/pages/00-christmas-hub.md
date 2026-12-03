@@ -46,4 +46,4 @@ Everything on TheWay for Christmas, in one place.
 19. [The Word Became Flesh: John's Christmas Story (John 1:14)](https://thewaybible.app/christmas/the-word-became-flesh)
 20. [Jesus: Why He Came, and the True Meaning of Christmas](https://thewaybible.app/christmas/jesus-why-he-came)
 
-Get each day by email: [sign up](https://thewaybible.app) *(point this at the GHL signup form/tag Dillon chooses)*
+Get each day by email: [sign up](/#signup)

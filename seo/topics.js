@@ -73,10 +73,12 @@ const extra = [
   // overlapping evergreen topic above (e.g. "thanksgiving-day" not
   // "thanksgiving", which already 301s to Thankfulness) so neither
   // cannibalizes the other's title tag.
-  // birth-of-jesus is not an alias. /verses-about/birth-of-jesus 301s to
-  // /christmas/bible-verses-about-the-birth-of-jesus so it doesn't compete
-  // with that guide (see the topic branch in seo/render.js).
-  { name: "Christmas", aliases: ["christmas-eve", "the-nativity", "xmas"],
+  // These used to be aliases. They 301 to the Christmas guides instead of this
+  // topic page (see the topic branch in seo/render.js):
+  //   birth-of-jesus → /christmas/bible-verses-about-the-birth-of-jesus
+  //   christmas-eve  → /christmas/christmas-eve-bible-reading
+  //   the-nativity   → /christmas/the-christmas-story
+  { name: "Christmas", aliases: ["xmas"],
     verses: ["Luke 2:1-7", "Luke 2:10-11", "Luke 2:14", "Matthew 1:21", "Matthew 1:23", "Isaiah 9:6", "Isaiah 7:14", "Matthew 2:1-2", "Luke 1:30-31", "John 1:14", "Titus 2:11", "Luke 2:6-7"] },
   { name: "Easter", aliases: ["resurrection-sunday", "resurrection-day", "he-is-risen", "good-friday", "holy-week"],
     verses: ["Matthew 28:5-6", "Luke 24:6-7", "Mark 16:6", "John 11:25-26", "1 Corinthians 15:3-4", "1 Corinthians 15:20-22", "Romans 6:4", "John 20:1-2", "Acts 2:24", "Romans 10:9", "1 Peter 1:3", "John 3:16"] },

@@ -1,6 +1,17 @@
 {
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.thewaybible.app"
+        }
+      ],
+      "destination": "https://thewaybible.app/:path*",
+      "permanent": true
+    },
+    {
       "source": "/(.*)",
       "has": [
         {

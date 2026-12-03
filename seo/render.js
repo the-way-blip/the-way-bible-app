@@ -33,6 +33,10 @@ import { KJV_FACTS, KJV_SECTIONS, KJV_FAQ } from "./kjv-story.js";
 import { WORDS } from "./words-archaic.js";
 import { NOINDEX_TOPICS } from "./noindex.js";
 import { VERSE_EXTRAS } from "./verse-extras.js";
+import {
+  christmasDoc, christmasPublished, christmasHtml, christmasSitemapEntries, christmasCacheControl,
+  hasUnpublishedChristmas, verseChristmasNote, chapterChristmasNote, topicChristmasNote, CHRISTMAS_CSS,
+} from "./christmas.js";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 export const SITE = "https://thewaybible.app";
@@ -368,9 +372,11 @@ function clampDesc(d, max = 160) {
   return d.slice(0, max - 1).replace(/[\s,;:–—-]+\S*$/, "").replace(/[\s,;:–—.-]+$/, "") + "…";
 }
 
-function shell({ title, description, canonical, h, jsonld, ogImage, noindex, pageType = "bible-other", ref = "", hideSearch = false, extraCss = "", noInvite = false }) {
+function shell({ title, description, canonical, h, jsonld, ogImage, noindex, pageType = "bible-other", ref = "", hideSearch = false, extraCss = "", noInvite = false, clampDescription = true }) {
   const url = SITE + canonical;
-  description = clampDesc(description);
+  // Christmas meta descriptions are written to length on purpose. Other pages
+  // are clamped to a search-result snippet.
+  if (clampDescription) description = clampDesc(description);
   // GA4: same property as the app. content_group / page_type / bible_ref let reports
   // split verse vs chapter vs topic traffic; seo_cta_click measures hand-off into the app.
   const ga = `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>
@@ -410,7 +416,7 @@ ${fb}
 <header class="top"><div class="wrap">
 <a class="brand" href="/"><img src="/icon-192.png" alt="" width="28" height="28">TheWay Bible</a>
 ${hideSearch ? "" : `<form class="search" action="/bible/search" role="search"><input type="search" name="q" placeholder="Search verse, topic, or word" aria-label="Search the Bible" enterkeyhint="search" autocapitalize="none" autocorrect="off"><button type="submit" aria-label="Search">⌕</button></form>`}
-<nav class="main"><a href="/bible">Read</a><a href="/verses-about">Topics</a><a href="/verse-of-the-day" class="hide">Verse of the day</a><a href="https://churchesinmichigan.com" class="hide">Churches</a></nav>
+<nav class="main"><a href="/bible">Read</a><a href="/verses-about">Topics</a><a href="/christmas">Christmas</a><a href="/verse-of-the-day" class="hide">Verse of the day</a><a href="https://churchesinmichigan.com" class="hide">Churches</a></nav>
 </div></header>
 <div class="appbar"><div class="wrap"><div class="t"><b>Free on iPhone</b><span>Study, memorize, journal, and pray.</span></div><a class="cta" href="${appHref()}" data-cta="appbar-ios">Get the app</a></div></div>
 <main><div class="wrap">
@@ -419,7 +425,7 @@ ${h}
 <footer class="bottom"><div class="wrap">
 <span class="apps"><strong>More from TheWay</strong> · <a href="https://scroll.thewaybible.app">Scroll</a> — a verse a day, in a feed · <a href="https://thewaybible.app/kids/">TheWay Kids</a> — the Gospels, for children learning to read · <a href="https://thewaylibrary.com">TheWay Library</a> · <a href="https://thewayhelp.com">TheWay Help</a> · <a href="https://bigrapids.church">TheWay church in Big Rapids</a></span>
 <span>© ${new Date().getFullYear()} TheWay Bible App · Scripture text: ${VERSION_LONG} (public domain)</span>
-<span><a href="/bible">Bible</a> · <a href="/verses-about">Topics</a> · <a href="/verse-of-the-day">Verse of the day</a> · <a href="https://churchesinmichigan.com">Find a church</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:dillon@bigrapids.church">Contact</a></span>
+<span><a href="/bible">Bible</a> · <a href="/verses-about">Topics</a> · <a href="/christmas">Christmas</a> · <a href="/verse-of-the-day">Verse of the day</a> · <a href="https://churchesinmichigan.com">Find a church</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:dillon@bigrapids.church">Contact</a></span>
 </div></footer>
 ${noindex || noInvite ? "" : inviteHtml(appHref())}
 ${noindex || noInvite ? "" : `<script>${inviteJs(pageType)}</script>`}
@@ -454,7 +460,7 @@ const ok = (body, cache = "public, max-age=0, s-maxage=2592000, stale-while-reva
 });
 const redirect = (to) => ({ status: 301, headers: { Location: to, "Cache-Control": "public, s-maxage=2592000" }, body: "" });
 const found = (to) => ({ status: 302, headers: { Location: to, "Cache-Control": "public, s-maxage=86400" }, body: "" });
-const xml = (body) => ({ status: 200, headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=0, s-maxage=86400" }, body });
+const xml = (body, cache = "public, max-age=0, s-maxage=86400") => ({ status: 200, headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": cache }, body });
 
 export function notFound() {
   const h = `<h1>Page not found</h1><p class="sub">That reference doesn't exist in the King James Version.</p>
@@ -557,6 +563,7 @@ function chapterPage(b, c) {
 <h1>${esc(label)} <span class="badge">${VERSION}</span></h1>
 <p class="sub">${ch.length} verses · <a href="${bookUrl(b)}">all chapters of ${esc(b.name)}</a></p>
 <div class="actions"><a class="btn primary" href="${appChapterUrl(b, c)}" data-cta="chapter-study-app">Study this chapter in the app</a></div>
+${chapterChristmasNote(b.slug, c)}
 <div class="chapter">${text}</div>
 ${chapterTopics.length ? `<h2>Topics in this chapter</h2><div class="chips">${chapterTopics.map((t) => `<a href="/verses-about/${t.slug}">${esc(t.name)}</a>`).join("")}</div>` : ""}
 <div class="pn"><span>${prev ? `<a href="${prev}">← ${esc(prevLabel)}</a>` : ""}</span><span>${next ? `<a href="${next}">${esc(nextLabel)} →</a>` : ""}</span></div>
@@ -614,6 +621,7 @@ ${X.next && X.next.length ? `<h2>Read next</h2><ul class="refs"><li><a href="${c
 <p class="sub">${esc(b.name)} · chapter ${c}${single ? ` · verse ${from}` : ` · verses ${from}–${to}`}</p>
 ${scripture}
 <div class="actions"><a class="btn primary" href="${appChapterUrl(b, c, from)}" data-cta="verse-study-app">Study in the app</a><a class="btn" href="${chapterUrl(b, c)}#${from}" data-cta="verse-read-chapter">Read ${esc(chapterLabel(b, c))} in full</a><a class="btn" href="/api/og?ref=${encodeURIComponent(label)}" data-cta="verse-share-image" download="${attr(label.replace(/[: ]/g, "-"))}.png">Share image</a></div>
+${verseChristmasNote(b.slug, c, from, to)}
 ${meaning ? `<h2>What ${esc(label)} means</h2><div class="meaning"><p>${esc(meaning)}</p></div><p class="muted">Study note provided by TheWay Bible App, separate from the KJV text. Read the full chapter in context and compare interpretations. <a href="mailto:dillon@bigrapids.church">Report a correction</a>.</p>` : ""}
 ${extraBlock}
 <h2>${esc(label)} in context</h2><div class="ctx">${context}</div>
@@ -802,6 +810,7 @@ ${L.note ? `<p class="note">${esc(L.note)}</p>` : ""}
 ${L.detail ? listDetail(L) : ""}` : "";
   const h = `${crumbs([["Home", "/"], ["Verses by topic", "/verses-about"], [t.name, `/verses-about/${t.slug}`]])}
 <h1>${L ? esc(L.h1 || L.title) : `${n} ${esc(topicPhrase(t))}`} <span class="badge">${VERSION}</span></h1>
+${topicChristmasNote(t.slug)}
 ${L ? `<p class="lead">${esc(L.lead)}</p>` : intro ? `<div class="meaning"><p>${esc(intro)}</p></div>` : ""}
 ${pairBlock}
 ${keyBlock}
@@ -1090,7 +1099,7 @@ ${gaSearch}${promo()}`;
 /* Last date the server-rendered pages changed in a way search engines should
  * re-read (templates, titles, descriptions, listings). Bump it when they do. */
 const LASTMOD = "2026-11-12";
-const urlset = (urls) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `<url><loc>${SITE}${u}</loc><lastmod>${LASTMOD}</lastmod>${p ? `<priority>${p}</priority>` : ""}</url>`).join("\n")}\n</urlset>`;
+const urlset = (urls) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p, lm]) => `<url><loc>${SITE}${u}</loc><lastmod>${lm || LASTMOD}</lastmod>${p ? `<priority>${p}</priority>` : ""}</url>`).join("\n")}\n</urlset>`;
 
 /* ------------------------------------------------------------------ stats */
 /**
@@ -1481,7 +1490,8 @@ function sitemapFile(name) {
     urls.push(["/bible-names", "0.9"], ["/bible-names/boys", "0.8"], ["/bible-names/girls", "0.8"]);
     for (const n of NAMES) urls.push([`/bible-names/${n.name.toLowerCase()}`, "0.7"]);
     for (const b of books()) { urls.push([bookUrl(b), "0.7"]); b.chapters.forEach((_, i) => urls.push([chapterUrl(b, i + 1), "0.6"])); }
-    return xml(urlset(urls));
+    urls.push(...christmasSitemapEntries());
+    return xml(urlset(urls), hasUnpublishedChristmas() ? christmasCacheControl() : "public, max-age=0, s-maxage=86400");
   }
   const sm = /^strongs-(hebrew|greek)$/.exec(name);
   if (sm) {
@@ -1497,6 +1507,51 @@ function sitemapFile(name) {
   for (const k of topicRefKeys()) { const [abbr, c, f, t] = k.split("|"); if (abbr === b.abbr) urls.add(verseUrl(b, +c, +f, +t)); }
   for (const u of keepData().verses) if (u.startsWith(`/bible/${b.slug}/`)) urls.add(u);
   return xml(urlset([...urls].map((u) => [u])));
+}
+
+function christmasRoute(rawSlug) {
+  const raw = rawSlug == null || rawSlug === "" ? "" : String(rawSlug);
+  const slug = raw.toLowerCase();
+  if (raw && raw !== slug && christmasDoc(slug)) return redirect(`/christmas/${slug}`);
+  const doc = christmasDoc(slug);
+  if (!doc) return notFound();
+  if (!christmasPublished(doc)) {
+    const h = `<h1>Page not found</h1><p class="sub">That page isn't available.</p>
+<div class="actions"><a class="btn primary" href="/christmas">Christmas</a><a class="btn" href="/bible">Browse the Bible</a></div>`;
+    return {
+      status: 404,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": christmasCacheControl(), "X-Robots-Tag": "noindex" },
+      body: shell({ title: "Not found | " + SITE_NAME, description: "Page not found.", canonical: "/christmas", h, jsonld: {}, noindex: true, pageType: "christmas" }),
+    };
+  }
+  const built = christmasHtml(doc);
+  const crumbsItems = doc.kind === "hub"
+    ? [["Home", "/"], ["Christmas", "/christmas"]]
+    : [["Home", "/"], ["Christmas", "/christmas"], [doc.h1, doc.path]];
+  const h = `${crumbs(crumbsItems)}
+<h1>${esc(doc.h1)}</h1>
+${built.dateLine}
+<div class="xmas">${built.html}</div>
+${promo()}`;
+  const graph = [
+    doc.kind === "article"
+      ? { "@type": "Article", "@id": SITE + doc.path + "#article", headline: doc.headline, description: doc.description,
+          datePublished: doc.publish_date, dateModified: doc.publish_date, inLanguage: "en",
+          url: SITE + doc.path, mainEntityOfPage: SITE + doc.path,
+          author: { "@type": "Organization", name: SITE_NAME },
+          publisher: { "@type": "Organization", name: SITE_NAME, url: SITE + "/" },
+          isPartOf: { "@id": SITE + "/#website" } }
+      : { "@type": doc.kind === "hub" ? "CollectionPage" : "WebPage", "@id": SITE + doc.path + "#webpage",
+          name: doc.h1, description: doc.description, url: SITE + doc.path, inLanguage: "en",
+          isPartOf: { "@id": SITE + "/#website" } },
+    breadcrumbLd(crumbsItems),
+    ...(built.faqs.length ? [{ "@type": "FAQPage", "@id": SITE + doc.path + "#faq",
+      mainEntity: built.faqs.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] : []),
+  ];
+  return ok(shell({
+    title: doc.titleTag, description: doc.description, canonical: doc.path, h, jsonld: webPageLd(graph),
+    pageType: "christmas", ref: doc.h1, extraCss: CHRISTMAS_CSS, clampDescription: false,
+  }), christmasCacheControl());
 }
 
 /* ------------------------------------------------------------------ router */
@@ -1539,11 +1594,15 @@ export function render(q = {}) {
   if (kind === "search") return searchPage(q.q);
   if (kind === "topic") {
     const slug = String(q.topic || "").toLowerCase();
+    // Was a Christmas-topic alias. The birth-of-Jesus guide now lives under
+    // /christmas, so this old URL follows it instead of the 12-verse topic page.
+    if (slug === "birth-of-jesus") return redirect("/christmas/bible-verses-about-the-birth-of-jesus");
     const t = TOPIC_BY_SLUG.get(slug);
     if (!t) return notFound();
     if (t.slug !== slug) return redirect(`/verses-about/${t.slug}`);
     return topicPage(t);
   }
+  if (kind === "christmas") return christmasRoute(q.slug);
   if (kind === "bible") return bibleIndex();
   const b = findBook(q.book);
   if (!b) return notFound();

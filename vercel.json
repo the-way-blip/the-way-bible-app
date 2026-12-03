@@ -1,6 +1,22 @@
 {
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.thewaybible.app"
+        }
+      ],
+      "destination": "https://thewaybible.app/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/about/",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
       "source": "/(.*)",
       "has": [
         {
@@ -71,6 +87,10 @@
     {
       "source": "/sitemap.xml",
       "destination": "/api/bible-page?kind=sitemap-index"
+    },
+    {
+      "source": "/about",
+      "destination": "/api/bible-page?kind=about"
     },
     {
       "source": "/sitemaps/:file",
@@ -165,7 +185,7 @@
       "destination": "/api/app-page?page=login"
     },
     {
-      "source": "/((?!api|data|assets|favicon|manifest|icons|.well-known|bible|bible-names|verses-about|verse-of-the-day|churches|strongs|sitemap|kids|lamp|christmas).*)",
+      "source": "/((?!api|data|assets|favicon|manifest|icons|.well-known|bible|bible-names|verses-about|verse-of-the-day|churches|strongs|sitemap|kids|lamp|christmas|about).*)",
       "destination": "/index.html"
     }
   ],

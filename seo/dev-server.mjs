@@ -21,6 +21,7 @@ const ROUTES = [
   [/^\/bible\/([^/]+)\/?$/, (m) => ({ kind: "book", book: m[1] })],
   [/^\/bible\/([^/]+)\/([^/]+)\/?$/, (m) => ({ kind: "chapter", book: m[1], chapter: m[2] })],
   [/^\/bible\/([^/]+)\/([^/]+)\/([^/]+)\/?$/, (m) => ({ kind: "verse", book: m[1], chapter: m[2], verse: m[3] })],
+  [/^\/about\/?$/, () => ({ kind: "about" })],
 ];
 export function routeToQuery(pathname) {
   for (const [re, fn] of ROUTES) { const m = re.exec(pathname); if (m) return fn(m); }

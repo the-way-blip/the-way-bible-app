@@ -33,6 +33,7 @@ import { KJV_FACTS, KJV_SECTIONS, KJV_FAQ } from "./kjv-story.js";
 import { WORDS } from "./words-archaic.js";
 import { NOINDEX_TOPICS } from "./noindex.js";
 import { VERSE_EXTRAS } from "./verse-extras.js";
+import { TOPIC_ESSAYS, ESSAY_BYLINE } from "./topic-essays.js";
 import {
   christmasDoc, christmasPublished, christmasHtml, christmasSitemapEntries, christmasCacheControl,
   hasUnpublishedChristmas, verseChristmasNote, chapterChristmasNote, topicChristmasNote, CHRISTMAS_CSS,
@@ -188,43 +189,44 @@ function topicsForChapter(b, c, n = 8) {
  * text, Matthew Henry and the cross references — the same public-domain content
  * Bible Gateway, Bible Hub and King James Bible Online already rank for.
  *
- * The rule keeps a page indexable when there is a reason for it to exist in
- * search: original writing of ours (a meaning), a link from a topic page, or
- * real demand in Search Console (seo/data/gsc-keep.json). Everything else
- * renders exactly as before for readers but carries noindex,follow and leaves
- * the sitemap. Chapter, book, name and word pages are not affected; the 90
- * entity topic pages in seo/noindex.js are handled there. This rule replaced
- * the Nov 12 "no meaning and no commentary" verse rule, which it covers.
+ * Dec 2026 trim: the index is the pages with original writing, plus the
+ * pages Search Console actually showed between 1 Aug and 31 Oct 2026.
+ * seo/data/gsc-keep.json holds that demand (verses at 10+ impressions or any
+ * click, Strong's at 10+ impressions or any click, chapters only when they
+ * earned a click). A topic link or a high word-count is not enough. Chapter
+ * pages are the KJV text with no essay of ours, so they are noindex unless
+ * they are pinned or they earned a click. Named pins stay even with zero
+ * impressions: Luke 2, Luke 2:11, Luke 2:10-11, John 3:16, Psalm 23.
+ * The 90 entity topic pages in seo/noindex.js are handled there.
  */
-let _keep, _topicRefs;
+let _keep;
 const keepData = () => (_keep ??= (() => {
-  try { const k = readJson("gsc-keep.json"); return { verses: new Set(k.verses || []), strongs: new Set(k.strongs || []) }; }
-  catch { return { verses: new Set(), strongs: new Set() }; }
+  try {
+    const k = readJson("gsc-keep.json");
+    return {
+      verses: new Set(k.verses || []),
+      strongs: new Set((k.strongs || []).map((id) => String(id).toUpperCase())),
+      chapters: new Set(k.chapters || []),
+    };
+  } catch { return { verses: new Set(), strongs: new Set(), chapters: new Set() }; }
 })());
-function topicRefKeys() {
-  if (!_topicRefs) {
-    _topicRefs = new Set();
-    for (const t of TOPICS) if (!NOINDEX_TOPICS.has(t.slug)) for (const ref of [t.lead, ...t.verses]) {
-      const r = ref && parseRef(ref);
-      if (r) _topicRefs.add(`${r.book.abbr}|${r.chapter}|${r.from}|${r.to}`);
-    }
-    for (const ref of Object.keys(VERSE_MEANINGS)) {
-      const r = parseRef(ref);
-      if (r) _topicRefs.add(`${r.book.abbr}|${r.chapter}|${r.from}|${r.to}`);
-    }
-  }
-  return _topicRefs;
-}
-/** Strong's entries used fewer times than this carry little beyond the lexicon line. */
-const STRONGS_MIN_USES = 20;
+/** Passages that must stay indexable even though Aug–Oct showed them nothing. */
+const PIN_VERSES = new Set(["/bible/luke/2/11", "/bible/luke/2/10-11", "/bible/john/3/16", "/bible/psalms/23/1"]);
+const PIN_CHAPTERS = new Set(["/bible/luke/2", "/bible/psalms/23"]);
 export function verseIndexable(b, c, from, to) {
-  if (topicRefKeys().has(`${b.abbr}|${c}|${from}|${to}`)) return true;
-  return keepData().verses.has(verseUrl(b, c, from, to));
+  const url = verseUrl(b, c, from, to);
+  if (PIN_VERSES.has(url) || keepData().verses.has(url)) return true;
+  // Original study notes are the writing the thin KJV copies do not have.
+  return !!meaningFor(b, c, from, to);
+}
+export function chapterIndexable(b, c) {
+  const url = chapterUrl(b, c);
+  return PIN_CHAPTERS.has(url) || keepData().chapters.has(url);
 }
 export function strongsIndexable(id) {
   const e = strongsIndex()[id];
   if (!e) return false;
-  if ((e.n || 0) >= STRONGS_MIN_USES || keepData().strongs.has(id)) return true;
+  if (keepData().strongs.has(String(id).toUpperCase())) return true;
   // Entries a topic list links to (the fruit of the Spirit) stay indexable whatever their count.
   return Object.values(TOPIC_LISTS).some((L) => L.detail?.items.some((d) => d.strongs === id));
 }
@@ -416,7 +418,7 @@ ${fb}
 <header class="top"><div class="wrap">
 <a class="brand" href="/"><img src="/icon-192.png" alt="" width="28" height="28">TheWay Bible</a>
 ${hideSearch ? "" : `<form class="search" action="/bible/search" role="search"><input type="search" name="q" placeholder="Search verse, topic, or word" aria-label="Search the Bible" enterkeyhint="search" autocapitalize="none" autocorrect="off"><button type="submit" aria-label="Search">⌕</button></form>`}
-<nav class="main"><a href="/bible">Read</a><a href="/verses-about">Topics</a><a href="/christmas">Christmas</a><a href="/verse-of-the-day" class="hide">Verse of the day</a><a href="https://churchesinmichigan.com" class="hide">Churches</a></nav>
+<nav class="main"><a href="/bible">Read</a><a href="/verses-about">Topics</a><a href="/christmas">Christmas</a><a href="/verse-of-the-day" class="hide">Verse of the day</a><a href="/about">About</a><a href="https://churchesinmichigan.com" class="hide">Churches</a></nav>
 </div></header>
 <div class="appbar"><div class="wrap"><div class="t"><b>Free on iPhone</b><span>Study, memorize, journal, and pray.</span></div><a class="cta" href="${appHref()}" data-cta="appbar-ios">Get the app</a></div></div>
 <main><div class="wrap">
@@ -425,7 +427,7 @@ ${h}
 <footer class="bottom"><div class="wrap">
 <span class="apps"><strong>More from TheWay</strong> · <a href="https://scroll.thewaybible.app">Scroll</a> — a verse a day, in a feed · <a href="https://thewaybible.app/kids/">TheWay Kids</a> — the Gospels, for children learning to read · <a href="https://thewaylibrary.com">TheWay Library</a> · <a href="https://thewayhelp.com">TheWay Help</a> · <a href="https://bigrapids.church">TheWay church in Big Rapids</a></span>
 <span>© ${new Date().getFullYear()} TheWay Bible App · Scripture text: ${VERSION_LONG} (public domain)</span>
-<span><a href="/bible">Bible</a> · <a href="/verses-about">Topics</a> · <a href="/christmas">Christmas</a> · <a href="/verse-of-the-day">Verse of the day</a> · <a href="https://churchesinmichigan.com">Find a church</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:dillon@bigrapids.church">Contact</a></span>
+<span><a href="/bible">Bible</a> · <a href="/verses-about">Topics</a> · <a href="/christmas">Christmas</a> · <a href="/verse-of-the-day">Verse of the day</a> · <a href="/about">About</a> · <a href="https://churchesinmichigan.com">Find a church</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:dillon@bigrapids.church">Contact</a></span>
 </div></footer>
 ${noindex || noInvite ? "" : inviteHtml(appHref())}
 ${noindex || noInvite ? "" : `<script>${inviteJs(pageType)}</script>`}
@@ -475,6 +477,8 @@ function bibleIndex() {
   const h = `${crumbs([["Home", "/"], ["Bible", "/bible"]])}
 <h1>Read the Bible online <span class="badge">${VERSION}</span></h1>
 <p class="sub">The complete King James Version — 66 books, 1,189 chapters, 31,102 verses. Every verse has its own page with context, cross references, and Greek/Hebrew key words.</p>
+<h2>Start here</h2>
+<p class="sub"><a href="/bible/luke/2">Luke 2</a> · <a href="/bible/luke/2/11">Luke 2:11</a> · <a href="/bible/luke/2/10-11">Luke 2:10-11</a> · <a href="/bible/john/3/16">John 3:16</a> · <a href="/bible/psalms/23">Psalm 23</a> · <a href="/verses-about/christmas">Christmas</a> · <a href="/verses-about/david-and-goliath">David and Goliath</a> · <a href="/verses-about/el-shaddai">El Shaddai</a> · <a href="/verses-about/king-of-kings">King of Kings</a> · <a href="/verses-about/god-most-high">God Most High</a></p>
 <h2>Old Testament — ${ot.length} books</h2>${list(ot)}
 <h2>New Testament — ${nt.length} books</h2>${list(nt)}
 <h2>Verse of the day</h2>
@@ -575,7 +579,7 @@ ${promo(b, c)}`;
       about: { "@type": "Chapter", name: label, position: c, isPartOf: { "@type": "Book", name: `The Book of ${b.name}` } } },
     breadcrumbLd([["Home", "/"], ["Bible", "/bible"], [b.name, bookUrl(b)], [label, chapterUrl(b, c)]]),
   ]);
-  return ok(shell({ title: `${label} KJV – Read the Full Chapter Online | ${SITE_NAME}`, description: desc, canonical: chapterUrl(b, c), h, jsonld, pageType: "bible-chapter", ref: label }));
+  return ok(shell({ title: `${label} KJV – Read the Full Chapter Online | ${SITE_NAME}`, description: desc, canonical: chapterUrl(b, c), h, jsonld, pageType: "bible-chapter", ref: label, noindex: !chapterIndexable(b, c) }));
 }
 
 function versePage(b, c, from, to) {
@@ -775,6 +779,14 @@ ${also.length ? `<p class="muted">${e ? "Also in" : "Repeated or applied in"} ${
   return `<h2>${esc(L.detail.heading)}</h2>\n${rows}`;
 }
 
+function essayBlock(slug) {
+  const essay = TOPIC_ESSAYS[slug];
+  if (!essay) return "";
+  return `<h2>${esc(essay.heading)}</h2>
+<div class="meaning">${essay.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
+<p class="muted">${esc(ESSAY_BYLINE)}</p></div>`;
+}
+
 function topicPage(t) {
   const items = t.verses.map((ref) => ({ ref, r: parseRef(ref) })).filter((x) => x.r);
   const n = items.length;
@@ -812,6 +824,7 @@ ${L.detail ? listDetail(L) : ""}` : "";
 <h1>${L ? esc(L.h1 || L.title) : `${n} ${esc(topicPhrase(t))}`} <span class="badge">${VERSION}</span></h1>
 ${topicChristmasNote(t.slug)}
 ${L ? `<p class="lead">${esc(L.lead)}</p>` : intro ? `<div class="meaning"><p>${esc(intro)}</p></div>` : ""}
+${essayBlock(t.slug)}
 ${pairBlock}
 ${keyBlock}
 ${altBlock}
@@ -1098,7 +1111,7 @@ ${gaSearch}${promo()}`;
 /* ------------------------------------------------------------------ sitemaps */
 /* Last date the server-rendered pages changed in a way search engines should
  * re-read (templates, titles, descriptions, listings). Bump it when they do. */
-const LASTMOD = "2026-11-12";
+const LASTMOD = "2026-12-03";
 const urlset = (urls) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p, lm]) => `<url><loc>${SITE}${u}</loc><lastmod>${lm || LASTMOD}</lastmod>${p ? `<priority>${p}</priority>` : ""}</url>`).join("\n")}\n</urlset>`;
 
 /* ------------------------------------------------------------------ stats */
@@ -1483,13 +1496,16 @@ function sitemapIndex() {
 }
 function sitemapFile(name) {
   if (name === "pages") {
-    const urls = [["/", "1.0"], ["/bible", "0.9"], ["/verses-about", "0.9"], ["/verse-of-the-day", "0.8"], ["/kids/", "0.8"], ["/privacy", "0.3"], ["/terms", "0.3"]];
+    const urls = [["/", "1.0"], ["/bible", "0.9"], ["/verses-about", "0.9"], ["/about", "0.6"], ["/verse-of-the-day", "0.8"], ["/kids/", "0.8"], ["/privacy", "0.3"], ["/terms", "0.3"]];
     for (const t of TOPICS) if (!NOINDEX_TOPICS.has(t.slug)) urls.push([`/verses-about/${t.slug}`, "0.8"]);
     urls.push(["/strongs", "0.9"], ["/king-james-bible", "0.9"], ["/bible-words", "0.9"], ["/bible-statistics", "0.9"]);
     for (const w of WORDS) urls.push([`/bible-words/${w.word.replace(/ /g, "-")}`, "0.7"]);
     urls.push(["/bible-names", "0.9"], ["/bible-names/boys", "0.8"], ["/bible-names/girls", "0.8"]);
     for (const n of NAMES) urls.push([`/bible-names/${n.name.toLowerCase()}`, "0.7"]);
-    for (const b of books()) { urls.push([bookUrl(b), "0.7"]); b.chapters.forEach((_, i) => urls.push([chapterUrl(b, i + 1), "0.6"])); }
+    for (const b of books()) {
+      urls.push([bookUrl(b), "0.7"]);
+      b.chapters.forEach((_, i) => { if (chapterIndexable(b, i + 1)) urls.push([chapterUrl(b, i + 1), "0.6"]); });
+    }
     urls.push(...christmasSitemapEntries());
     return xml(urlset(urls), hasUnpublishedChristmas() ? christmasCacheControl() : "public, max-age=0, s-maxage=86400");
   }
@@ -1504,8 +1520,12 @@ function sitemapFile(name) {
   // Only the verse and range pages that ask to be indexed (see verseIndexable).
   const urls = new Set();
   b.chapters.forEach((ch, ci) => ch.forEach((_, vi) => { if (verseIndexable(b, ci + 1, vi + 1, vi + 1)) urls.add(verseUrl(b, ci + 1, vi + 1)); }));
-  for (const k of topicRefKeys()) { const [abbr, c, f, t] = k.split("|"); if (abbr === b.abbr) urls.add(verseUrl(b, +c, +f, +t)); }
   for (const u of keepData().verses) if (u.startsWith(`/bible/${b.slug}/`)) urls.add(u);
+  for (const u of PIN_VERSES) if (u.startsWith(`/bible/${b.slug}/`)) urls.add(u);
+  for (const ref of Object.keys(VERSE_MEANINGS)) {
+    const r = parseRef(ref);
+    if (r && r.book.slug === b.slug && verseIndexable(r.book, r.chapter, r.from, r.to)) urls.add(verseUrl(r.book, r.chapter, r.from, r.to));
+  }
   return xml(urlset([...urls].map((u) => [u])));
 }
 
@@ -1554,6 +1574,35 @@ ${promo()}`;
   }), christmasCacheControl());
 }
 
+function aboutPage() {
+  const canonical = "/about";
+  const description = "TheWay Bible is a free King James Bible app from TheWay, a church ministry in Big Rapids, Michigan. How the text, the study notes, and the topic pages are written.";
+  const h = `${crumbs([["Home", "/"], ["About", canonical]])}
+<h1>About TheWay Bible</h1>
+<p class="lead">TheWay Bible is a free Bible app for reading, studying, and memorizing the King James Version. It is made by TheWay, a church ministry in Big Rapids, Michigan.</p>
+<h2>What this is</h2>
+<div class="meaning">
+<p>TheWay publishes a Bible you can read in the browser and, on iPhone, in the app. The same ministry keeps <a href="https://bigrapids.church">TheWay church in Big Rapids</a>, <a href="https://thewaylibrary.com">TheWay Library</a>, <a href="https://thewayhelp.com">TheWay Help</a>, <a href="https://scroll.thewaybible.app">Scroll</a>, and <a href="/kids/">TheWay Kids</a>, a children's reader. The public pages on this site quote Scripture and point back to the app. They are not a second Bible.</p>
+<p>The aim is simple: help a person open the Bible and stay with it. The app is free. The King James text is public domain. We do not sell ads against the reading.</p>
+</div>
+<h2>How the pages are written</h2>
+<div class="meaning">
+<p>The verse text is the King James Version, unchanged. Study notes are marked as notes from TheWay Bible, separate from the Scripture. A topic page quotes every verse it lists, in full, and links each one to the chapter it comes from. Where a name of God or a story has one passage people mean, that passage is placed first.</p>
+<p>We do not invent quotations, dates, or events. If a page says a name means something, the meaning is the one the passage itself gives or the ordinary sense of the Hebrew or Greek word behind the King James rendering. Corrections go to <a href="mailto:dillon@bigrapids.church">dillon@bigrapids.church</a>. Questions about the app can also go to <a href="mailto:hello@thewaybible.app">hello@thewaybible.app</a>.</p>
+<p>Not every URL is offered to search engines. Chapter pages that are only the Bible text, and Strong's entries nobody searched for, stay on the site for readers and carry a noindex tag. The pages written to be found are the ones with a real passage, a real question, or a note of ours.</p>
+</div>
+<p class="sub"><a href="/bible">Read the Bible</a> · <a href="/verses-about">Verses by topic</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>`;
+  const jsonld = webPageLd([
+    { "@type": "AboutPage", name: "About TheWay Bible", url: SITE + canonical, description, isPartOf: { "@id": SITE + "/#website" } },
+    { "@type": "Organization", "@id": SITE + "/#organization", name: "TheWay Bible", url: SITE + "/",
+      email: "hello@thewaybible.app",
+      address: { "@type": "PostalAddress", addressLocality: "Big Rapids", addressRegion: "MI", addressCountry: "US" },
+      parentOrganization: { "@type": "Organization", name: "TheWay", url: "https://bigrapids.church" } },
+    breadcrumbLd([["Home", "/"], ["About", canonical]]),
+  ]);
+  return ok(shell({ title: `About TheWay Bible | ${SITE_NAME}`, description, canonical, h, jsonld, pageType: "about", noInvite: true }));
+}
+
 /* ------------------------------------------------------------------ router */
 export function render(q = {}) {
   const kind = q.kind;
@@ -1575,6 +1624,7 @@ export function render(q = {}) {
     const n = NAME_BY_SLUG.get(raw);
     return n ? namePage(n) : notFound();
   }
+  if (kind === "about") return aboutPage();
   if (kind === "kjv") return kjvPage();
   if (kind === "stats") return bibleStatsPage();
   if (kind === "words") {

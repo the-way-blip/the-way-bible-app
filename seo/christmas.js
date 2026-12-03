@@ -392,6 +392,8 @@ function resolveNote(rule, today) {
   return { href: rule.fallback, label: rule.fallbackLabel };
 }
 
+const STORY = { href: "/christmas/the-christmas-story", label: "The Christmas story in the Bible: Luke 2 and Matthew 1–2" };
+
 export function verseChristmasNote(bookSlug, chapter, from, to, today = christmasToday()) {
   const links = [];
   const seen = new Set();
@@ -402,19 +404,33 @@ export function verseChristmasNote(bookSlug, chapter, from, to, today = christma
     seen.add(link.href);
     links.push(link);
   }
+  // The rest of the nativity chapters (every verse of Luke 2 and Matthew 1–2)
+  // point at the Christmas story, which quotes both accounts.
+  if (!links.length && ((bookSlug === "luke" && chapter === 2) || (bookSlug === "matthew" && (chapter === 1 || chapter === 2)))) {
+    links.push(STORY);
+  }
   return noteHtml(links);
 }
 
 export function chapterChristmasNote(bookSlug, chapter) {
-  if (bookSlug === "luke" && chapter === 2) {
-    return noteHtml([{ href: "/christmas/the-christmas-story", label: "The Christmas story in the Bible: Luke 2 and Matthew 1–2" }]);
+  if ((bookSlug === "luke" && chapter === 2) || (bookSlug === "matthew" && (chapter === 1 || chapter === 2))) {
+    return noteHtml([STORY]);
   }
   return "";
 }
 
-export function topicChristmasNote(slug) {
-  if (slug !== "christmas") return "";
-  return `<div class="keyv"><p class="r">Christmas on TheWay</p><p><a href="/christmas">Christmas verses, readings, and the People of Christmas</a> · <a href="/christmas/bible-verses">50 Christmas Bible verses (KJV)</a></p></div>`;
+export function topicChristmasNote(slug, today = christmasToday()) {
+  if (slug === "christmas") {
+    return `<div class="keyv"><p class="r">Christmas on TheWay</p><p><a href="/christmas">Christmas verses, readings, and the People of Christmas</a> · <a href="/christmas/bible-verses">50 Christmas Bible verses (KJV)</a></p></div>`;
+  }
+  const link = slug === "emmanuel"
+    ? resolveNote({ href: "/christmas/emmanuel-meaning", label: "What Emmanuel means", fallback: "/christmas/names-of-jesus-isaiah-9-6", fallbackLabel: "The names of Jesus in Isaiah 9:6, including Emmanuel" }, today)
+    : slug === "prince-of-peace"
+      ? { href: "/christmas/names-of-jesus-isaiah-9-6", label: "Isaiah 9:6 meaning: Wonderful, Counsellor, Mighty God, Prince of Peace" }
+      : slug === "the-word"
+        ? resolveNote({ href: "/christmas/the-word-became-flesh", label: "The Word became flesh: John's Christmas story (John 1:14)", fallback: "/christmas/bible-verses", fallbackLabel: "Christmas Bible verses, including John 1:14" }, today)
+        : null;
+  return link ? noteHtml([link]) : "";
 }
 
 export const CHRISTMAS_CSS = `

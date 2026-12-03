@@ -12,6 +12,11 @@
       "permanent": true
     },
     {
+      "source": "/about/",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
       "source": "/(.*)",
       "has": [
         {
@@ -82,6 +87,10 @@
     {
       "source": "/sitemap.xml",
       "destination": "/api/bible-page?kind=sitemap-index"
+    },
+    {
+      "source": "/about",
+      "destination": "/api/bible-page?kind=about"
     },
     {
       "source": "/sitemaps/:file",

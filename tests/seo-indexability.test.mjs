@@ -4,9 +4,10 @@ import { render } from "../seo/render.js";
 
 const robots = (q) => (render(q).body.match(/<meta name="robots" content="([^"]*)"/) || [])[1];
 
-test("verse pages with writing, a topic link or search demand stay indexable", () => {
+test("verse pages with writing or Aug–Oct search demand stay indexable", () => {
   assert.match(robots({ kind: "verse", book: "isaiah", chapter: "41", verse: "10" }), /^index/);
   assert.match(robots({ kind: "verse", book: "ephesians", chapter: "2", verse: "8-9" }), /^index/);
+  assert.match(robots({ kind: "verse", book: "luke", chapter: "2", verse: "11" }), /^index/);
 });
 
 test("verse pages with none of those render but are noindexed", () => {
@@ -18,7 +19,8 @@ test("verse pages with none of those render but are noindexed", () => {
 test("rare Strong's entries are noindexed unless a topic list links to them", () => {
   assert.equal(robots({ kind: "strongs", id: "h12" }), "noindex,follow");
   assert.match(robots({ kind: "strongs", id: "g1466" }), /^index/); // temperance, linked from the fruit of the Spirit
-  assert.match(robots({ kind: "strongs", id: "h1" }), /^index/);
+  // H1 is common in the text and had fewer than 10 impressions. Frequency is not a reason to index it.
+  assert.equal(robots({ kind: "strongs", id: "h1" }), "noindex,follow");
 });
 
 test("verse sitemaps list only indexable pages", () => {

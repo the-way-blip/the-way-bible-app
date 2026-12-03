@@ -86,11 +86,13 @@ test("/about is a real page with Organization data, not the app shell", () => {
   assert.match(pages, /<loc>https:\/\/thewaybible\.app\/about<\/loc>/);
 });
 
-test("nativity pages do not link to /christmas until that section exists", () => {
-  assert.equal(existsSync(new URL("../seo/christmas.js", import.meta.url)), false);
-  assert.doesNotMatch(render({ kind: "verse", book: "luke", chapter: "2", verse: "11" }).body, /href="\/christmas"/);
-  assert.doesNotMatch(render({ kind: "chapter", book: "matthew", chapter: "2" }).body, /href="\/christmas"/);
-  assert.doesNotMatch(render({ kind: "topic", topic: "emmanuel" }).body, /href="\/christmas"/);
-  // parseRef stays available so a future guard can key off real references
+test("nativity pages link to the live Christmas section", () => {
+  assert.equal(existsSync(new URL("../seo/christmas.js", import.meta.url)), true);
+  assert.match(render({ kind: "verse", book: "luke", chapter: "2", verse: "11" }).body, /href="\/christmas\/the-christmas-story"/);
+  assert.match(render({ kind: "chapter", book: "matthew", chapter: "2" }).body, /href="\/christmas\/the-christmas-story"/);
+  assert.match(render({ kind: "verse", book: "isaiah", chapter: "9", verse: "6" }).body, /href="\/christmas\/names-of-jesus-isaiah-9-6"/);
+  assert.match(render({ kind: "topic", topic: "emmanuel" }).body, /href="\/christmas\/names-of-jesus-isaiah-9-6"/);
+  assert.match(render({ kind: "topic", topic: "prince-of-peace" }).body, /href="\/christmas\/names-of-jesus-isaiah-9-6"/);
+  assert.match(render({ kind: "topic", topic: "the-word" }).body, /href="\/christmas\/bible-verses"/);
   assert.ok(parseRef("Luke 2:11"));
 });

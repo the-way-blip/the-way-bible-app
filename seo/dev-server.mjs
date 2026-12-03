@@ -3,6 +3,8 @@ import http from "node:http";
 import { render } from "./render.js";
 
 const ROUTES = [
+  [/^\/articles\/?$/, () => ({ kind: "articles" })],
+  [/^\/articles\/([^/]+)\/?$/, (m) => ({ kind: "articles", slug: m[1] })],
   [/^\/christmas\/?$/, () => ({ kind: "christmas" })],
   [/^\/christmas\/([^/]+)\/?$/, (m) => ({ kind: "christmas", slug: m[1] })],
   [/^\/sitemap\.xml$/, () => ({ kind: "sitemap-index" })],

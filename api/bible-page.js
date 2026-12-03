@@ -1,5 +1,5 @@
 /**
- * /api/bible-page — server-rendered Bible pages (verse / chapter / book / topic / sitemaps).
+ * /api/bible-page — server-rendered Bible pages (verse / chapter / book / topic / articles / sitemaps).
  * Reached only through the rewrites in vercel.json; see seo/render.js for routes.
  */
 import { render } from "../seo/render.js";

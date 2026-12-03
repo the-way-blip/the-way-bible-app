@@ -78,7 +78,7 @@
       "permanent": true
     },
     {
-      "source": "/:path((?:bible|verses-about|bible-names|bible-words|churches|strongs|verse-of-the-day|king-james-bible|bible-statistics|christmas)(?:/.*)?)/",
+      "source": "/:path((?:bible|verses-about|bible-names|bible-words|churches|strongs|verse-of-the-day|king-james-bible|bible-statistics|christmas|articles)(?:/.*)?)/",
       "destination": "/:path",
       "permanent": true
     }
@@ -169,6 +169,14 @@
       "destination": "/api/bible-page?kind=christmas&slug=:slug"
     },
     {
+      "source": "/articles",
+      "destination": "/api/bible-page?kind=articles"
+    },
+    {
+      "source": "/articles/:slug",
+      "destination": "/api/bible-page?kind=articles&slug=:slug"
+    },
+    {
       "source": "/word/:id",
       "destination": "/api/app-page?id=:id"
     },
@@ -185,7 +193,7 @@
       "destination": "/api/app-page?page=login"
     },
     {
-      "source": "/((?!api|data|assets|favicon|manifest|icons|.well-known|bible|bible-names|verses-about|verse-of-the-day|churches|strongs|sitemap|kids|lamp|christmas|about).*)",
+      "source": "/((?!api|data|assets|favicon|manifest|icons|.well-known|bible|bible-names|verses-about|verse-of-the-day|churches|strongs|sitemap|kids|lamp|christmas|articles|about).*)",
       "destination": "/index.html"
     }
   ],
@@ -238,7 +246,7 @@
   ],
   "functions": {
     "api/bible-page.js": {
-      "includeFiles": "{seo/data/*.json,seo/content/christmas/**/*.md}"
+      "includeFiles": "{seo/data/*.json,seo/content/christmas/**/*.md,seo/content/articles/*.md}"
     },
     "api/daily-verse.js": {
       "includeFiles": "seo/data/*.json"

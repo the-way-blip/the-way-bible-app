@@ -81,7 +81,7 @@ export default defineConfig({
           /^\/topics(\/|$)/, /^\/bookmarks(\/|$)/, /^\/meditation(\/|$)/, /^\/auth(\/|$)/,
           /^\/reset-password(\/|$)/, /^\/welcome(\/|$)/, /^\/commentaries(\/|$)/,
         ],
-        navigateFallbackDenylist: [/^\/verse-of-the-day(\/|$)/,/^\/bible(\/|$)/, /^\/bible-names(\/|$)/, /^\/verses-about(\/|$)/, /^\/strongs(\/|$)/, /^\/christmas(\/|$)/, /^\/about(\/|$)/, /^\/sitemap/, /^\/api\//],
+        navigateFallbackDenylist: [/^\/verse-of-the-day(\/|$)/,/^\/bible(\/|$)/, /^\/bible-names(\/|$)/, /^\/verses-about(\/|$)/, /^\/strongs(\/|$)/, /^\/christmas(\/|$)/, /^\/articles(\/|$)/, /^\/about(\/|$)/, /^\/sitemap/, /^\/api\//],
         // Runtime caching strategies
         runtimeCaching: [
           {

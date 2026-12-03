@@ -8,6 +8,8 @@
  *   /bible/<book>/<chapter>/<v>    single verse (or range 16-18): text, context, cross refs, key words
  *   /verses-about                  topic index
  *   /verses-about/<topic>          all verses for a topic, in full
+ *   /articles                      index of published articles, newest first
+ *   /articles/<slug>               one article
  *   /sitemap.xml, /sitemaps/*.xml  sitemap index + per-book verse sitemaps
  *
  * Everything is KJV (public domain). Verse text is never altered. Strong's key
@@ -38,6 +40,10 @@ import {
   christmasDoc, christmasPublished, christmasHtml, christmasSitemapEntries, christmasCacheControl,
   hasUnpublishedChristmas, verseChristmasNote, chapterChristmasNote, topicChristmasNote, CHRISTMAS_CSS,
 } from "./christmas.js";
+import {
+  articlesDoc, articlesPublished, articlesHtml, articlesPublishedList, articlesSitemapEntries, articlesCacheControl,
+  hasUnpublishedArticles, verseArticleNote, topicArticleNote, formatArticlesDate, ARTICLES_CSS,
+} from "./articles.js";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 export const SITE = "https://thewaybible.app";
@@ -376,8 +382,8 @@ function clampDesc(d, max = 160) {
 
 function shell({ title, description, canonical, h, jsonld, ogImage, noindex, pageType = "bible-other", ref = "", hideSearch = false, extraCss = "", noInvite = false, clampDescription = true }) {
   const url = SITE + canonical;
-  // Christmas meta descriptions are written to length on purpose. Other pages
-  // are clamped to a search-result snippet.
+  // Christmas and article meta descriptions are written to length on purpose.
+  // Other pages are clamped to a search-result snippet.
   if (clampDescription) description = clampDesc(description);
   // GA4: same property as the app. content_group / page_type / bible_ref let reports
   // split verse vs chapter vs topic traffic; seo_cta_click measures hand-off into the app.
@@ -418,7 +424,7 @@ ${fb}
 <header class="top"><div class="wrap">
 <a class="brand" href="/"><img src="/icon-192.png" alt="" width="28" height="28">TheWay Bible</a>
 ${hideSearch ? "" : `<form class="search" action="/bible/search" role="search"><input type="search" name="q" placeholder="Search verse, topic, or word" aria-label="Search the Bible" enterkeyhint="search" autocapitalize="none" autocorrect="off"><button type="submit" aria-label="Search">⌕</button></form>`}
-<nav class="main"><a href="/bible">Read</a><a href="/verses-about">Topics</a><a href="/christmas">Christmas</a><a href="/verse-of-the-day" class="hide">Verse of the day</a><a href="/about">About</a><a href="https://churchesinmichigan.com" class="hide">Churches</a></nav>
+<nav class="main"><a href="/bible">Read</a><a href="/verses-about">Topics</a><a href="/christmas">Christmas</a><a href="/articles">Articles</a><a href="/verse-of-the-day" class="hide">Verse of the day</a><a href="/about">About</a><a href="https://churchesinmichigan.com" class="hide">Churches</a></nav>
 </div></header>
 <div class="appbar"><div class="wrap"><div class="t"><b>Free on iPhone</b><span>Study, memorize, journal, and pray.</span></div><a class="cta" href="${appHref()}" data-cta="appbar-ios">Get the app</a></div></div>
 <main><div class="wrap">
@@ -427,7 +433,7 @@ ${h}
 <footer class="bottom"><div class="wrap">
 <span class="apps"><strong>More from TheWay</strong> · <a href="https://scroll.thewaybible.app">Scroll</a> — a verse a day, in a feed · <a href="https://thewaybible.app/kids/">TheWay Kids</a> — the Gospels, for children learning to read · <a href="https://thewaylibrary.com">TheWay Library</a> · <a href="https://thewayhelp.com">TheWay Help</a> · <a href="https://bigrapids.church">TheWay church in Big Rapids</a></span>
 <span>© ${new Date().getFullYear()} TheWay Bible App · Scripture text: ${VERSION_LONG} (public domain)</span>
-<span><a href="/bible">Bible</a> · <a href="/verses-about">Topics</a> · <a href="/christmas">Christmas</a> · <a href="/verse-of-the-day">Verse of the day</a> · <a href="/about">About</a> · <a href="https://churchesinmichigan.com">Find a church</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:dillon@bigrapids.church">Contact</a></span>
+<span><a href="/bible">Bible</a> · <a href="/verses-about">Topics</a> · <a href="/christmas">Christmas</a> · <a href="/articles">Articles</a> · <a href="/verse-of-the-day">Verse of the day</a> · <a href="/about">About</a> · <a href="https://churchesinmichigan.com">Find a church</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:dillon@bigrapids.church">Contact</a></span>
 </div></footer>
 ${noindex || noInvite ? "" : inviteHtml(appHref())}
 ${noindex || noInvite ? "" : `<script>${inviteJs(pageType)}</script>`}
@@ -626,6 +632,7 @@ ${X.next && X.next.length ? `<h2>Read next</h2><ul class="refs"><li><a href="${c
 ${scripture}
 <div class="actions"><a class="btn primary" href="${appChapterUrl(b, c, from)}" data-cta="verse-study-app">Study in the app</a><a class="btn" href="${chapterUrl(b, c)}#${from}" data-cta="verse-read-chapter">Read ${esc(chapterLabel(b, c))} in full</a><a class="btn" href="/api/og?ref=${encodeURIComponent(label)}" data-cta="verse-share-image" download="${attr(label.replace(/[: ]/g, "-"))}.png">Share image</a></div>
 ${verseChristmasNote(b.slug, c, from, to)}
+${verseArticleNote(b.slug, c, from, to)}
 ${meaning ? `<h2>What ${esc(label)} means</h2><div class="meaning"><p>${esc(meaning)}</p></div><p class="muted">Study note provided by TheWay Bible App, separate from the KJV text. Read the full chapter in context and compare interpretations. <a href="mailto:dillon@bigrapids.church">Report a correction</a>.</p>` : ""}
 ${extraBlock}
 <h2>${esc(label)} in context</h2><div class="ctx">${context}</div>
@@ -823,6 +830,7 @@ ${L.detail ? listDetail(L) : ""}` : "";
   const h = `${crumbs([["Home", "/"], ["Verses by topic", "/verses-about"], [t.name, `/verses-about/${t.slug}`]])}
 <h1>${L ? esc(L.h1 || L.title) : `${n} ${esc(topicPhrase(t))}`} <span class="badge">${VERSION}</span></h1>
 ${topicChristmasNote(t.slug)}
+${topicArticleNote(t.slug)}
 ${L ? `<p class="lead">${esc(L.lead)}</p>` : intro ? `<div class="meaning"><p>${esc(intro)}</p></div>` : ""}
 ${essayBlock(t.slug)}
 ${pairBlock}
@@ -1507,7 +1515,9 @@ function sitemapFile(name) {
       b.chapters.forEach((_, i) => { if (chapterIndexable(b, i + 1)) urls.push([chapterUrl(b, i + 1), "0.6"]); });
     }
     urls.push(...christmasSitemapEntries());
-    return xml(urlset(urls), hasUnpublishedChristmas() ? christmasCacheControl() : "public, max-age=0, s-maxage=86400");
+    urls.push(...articlesSitemapEntries());
+    const gated = hasUnpublishedChristmas() || hasUnpublishedArticles();
+    return xml(urlset(urls), gated ? (hasUnpublishedChristmas() ? christmasCacheControl() : articlesCacheControl()) : "public, max-age=0, s-maxage=86400");
   }
   const sm = /^strongs-(hebrew|greek)$/.exec(name);
   if (sm) {
@@ -1572,6 +1582,66 @@ ${promo()}`;
     title: doc.titleTag, description: doc.description, canonical: doc.path, h, jsonld: webPageLd(graph),
     pageType: "christmas", ref: doc.h1, extraCss: CHRISTMAS_CSS, clampDescription: false,
   }), christmasCacheControl());
+}
+
+function articlesIndex() {
+  const list = articlesPublishedList();
+  const description = "Articles from TheWay Bible: what the King James Version says about the questions people are asking, with the passages quoted and linked.";
+  const items = list.map((d) => `<li><a href="${esc(d.path)}">${esc(d.h1)}</a><time datetime="${d.publish_date}">${esc(formatArticlesDate(d.publish_date))}</time><p>${esc(d.description)}</p></li>`).join("");
+  const h = `${crumbs([["Home", "/"], ["Articles", "/articles"]])}
+<h1>Articles</h1>
+<p class="sub">What Scripture says about the questions people are asking. Each article quotes the King James Version and links the passages.</p>
+${list.length ? `<div class="essay"><ul class="index">${items}</ul></div>` : `<p>New articles are posted here on the day they are published.</p>`}
+${promo()}`;
+  const graph = [
+    { "@type": "CollectionPage", "@id": SITE + "/articles#webpage", name: "Articles", description,
+      url: SITE + "/articles", inLanguage: "en", isPartOf: { "@id": SITE + "/#website" } },
+    breadcrumbLd([["Home", "/"], ["Articles", "/articles"]]),
+  ];
+  return ok(shell({
+    title: `Articles | ${SITE_NAME}`, description, canonical: "/articles", h, jsonld: webPageLd(graph),
+    pageType: "articles", extraCss: ARTICLES_CSS, clampDescription: false,
+  }), articlesCacheControl());
+}
+
+function articlesRoute(rawSlug) {
+  const raw = rawSlug == null || rawSlug === "" ? "" : String(rawSlug);
+  if (!raw) return articlesIndex();
+  const slug = raw.toLowerCase();
+  if (raw !== slug && articlesDoc(slug)) return redirect(`/articles/${slug}`);
+  const doc = articlesDoc(slug);
+  if (!doc) return notFound();
+  if (!articlesPublished(doc)) {
+    const h = `<h1>Page not found</h1><p class="sub">That page isn't available.</p>
+<div class="actions"><a class="btn primary" href="/articles">Articles</a><a class="btn" href="/bible">Browse the Bible</a></div>`;
+    return {
+      status: 404,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": articlesCacheControl(), "X-Robots-Tag": "noindex" },
+      body: shell({ title: "Not found | " + SITE_NAME, description: "Page not found.", canonical: "/articles", h, jsonld: {}, noindex: true, pageType: "articles" }),
+    };
+  }
+  const built = articlesHtml(doc);
+  const crumbsItems = [["Home", "/"], ["Articles", "/articles"], [doc.h1, doc.path]];
+  const h = `${crumbs(crumbsItems)}
+<h1>${esc(doc.h1)}</h1>
+${built.dateLine}
+<div class="essay">${built.html}</div>
+${promo()}`;
+  const graph = [
+    { "@type": "Article", "@id": SITE + doc.path + "#article", headline: doc.headline, description: doc.description,
+      datePublished: doc.publish_date, dateModified: doc.publish_date, inLanguage: "en",
+      url: SITE + doc.path, mainEntityOfPage: SITE + doc.path,
+      author: { "@type": "Organization", name: SITE_NAME },
+      publisher: { "@type": "Organization", name: SITE_NAME, url: SITE + "/" },
+      isPartOf: { "@id": SITE + "/#website" } },
+    breadcrumbLd(crumbsItems),
+    ...(built.faqs.length ? [{ "@type": "FAQPage", "@id": SITE + doc.path + "#faq",
+      mainEntity: built.faqs.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] : []),
+  ];
+  return ok(shell({
+    title: doc.titleTag, description: doc.description, canonical: doc.path, h, jsonld: webPageLd(graph),
+    pageType: "articles", ref: doc.h1, extraCss: ARTICLES_CSS, clampDescription: false,
+  }), articlesCacheControl());
 }
 
 function aboutPage() {
@@ -1655,6 +1725,7 @@ export function render(q = {}) {
     return topicPage(t);
   }
   if (kind === "christmas") return christmasRoute(q.slug);
+  if (kind === "articles") return articlesRoute(q.slug);
   if (kind === "bible") return bibleIndex();
   const b = findBook(q.book);
   if (!b) return notFound();

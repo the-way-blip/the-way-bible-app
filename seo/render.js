@@ -557,6 +557,22 @@ ${promo(b, 1)}`;
   return ok(shell({ title: intro ? `${b.name}: Summary, Author, and Outline (KJV) | ${SITE_NAME}` : `${b.name} (KJV) – Read Online | ${SITE_NAME}`, description: intro ? snippet(`${intro.summary.split(". ")[0]}. ${intro.wrote} — ${undated ? `date ${intro.when.replace(/^date /, "")}` : `traditionally dated ${intro.when}`}. Read all ${sizeText} in the King James Version, free.`, 250) : `Read the Book of ${b.name} in the King James Version — ${sizeText} online, free.`, canonical: bookUrl(b), h, jsonld, pageType: "bible-book", ref: b.name }));
 }
 
+/**
+ * Chapter meta description: "[Chapter] in the King James Version, all [n] verses.
+ * Verse 1: [verse 1]". Verse 1 is cut at the last whole word that fits in about
+ * 155 characters, with one ellipsis; no ellipsis when it fits whole. Kept under
+ * 160 so the shell's clamp never cuts it again (that clamp caused the doubled "……").
+ */
+export function chapterDescription(b, c, max = 155) {
+  const ch = b.chapters[c - 1];
+  const head = `${chapterLabel(b, c)} in the King James Version, all ${ch.length} verse${ch.length === 1 ? "" : "s"}. Verse 1: `;
+  const v1 = plain(ch[0]);
+  if ((head + v1).length <= 160) return head + v1;
+  const room = max - head.length - 1;
+  const cut = v1.slice(0, room + 1).replace(/\s+\S*$/, "").replace(/[\s,.;:!?'"“‘(–—-]+$/, "");
+  return head + cut + "…";
+}
+
 function chapterPage(b, c) {
   const ch = b.chapters[c - 1];
   const label = chapterLabel(b, c);
@@ -579,7 +595,7 @@ ${chapterTopics.length ? `<h2>Topics in this chapter</h2><div class="chips">${ch
 <div class="pn"><span>${prev ? `<a href="${prev}">← ${esc(prevLabel)}</a>` : ""}</span><span>${next ? `<a href="${next}">${esc(nextLabel)} →</a>` : ""}</span></div>
 <h2>Chapters in ${esc(b.name)}</h2><div class="grid">${b.chapters.map((_, i) => `<a href="${chapterUrl(b, i + 1)}"${i + 1 === c ? ' style="border-color:var(--gold);background:#fff3b0"' : ""}>${i + 1}</a>`).join("")}</div>
 ${promo(b, c)}`;
-  const desc = `${label} in the King James Version: ${snippet(plain(ch[0]), 120)} Read the full chapter with every verse linked, plus cross references and Greek/Hebrew word studies.`;
+  const desc = chapterDescription(b, c);
   const jsonld = webPageLd([
     { "@type": "WebPage", name: `${label} (KJV)`, url: SITE + chapterUrl(b, c), isPartOf: { "@id": SITE + "/#website" },
       about: { "@type": "Chapter", name: label, position: c, isPartOf: { "@type": "Book", name: `The Book of ${b.name}` } } },
@@ -1119,7 +1135,7 @@ ${gaSearch}${promo()}`;
 /* ------------------------------------------------------------------ sitemaps */
 /* Last date the server-rendered pages changed in a way search engines should
  * re-read (templates, titles, descriptions, listings). Bump it when they do. */
-const LASTMOD = "2026-12-03";
+const LASTMOD = "2026-12-06";
 const urlset = (urls) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p, lm]) => `<url><loc>${SITE}${u}</loc><lastmod>${lm || LASTMOD}</lastmod>${p ? `<priority>${p}</priority>` : ""}</url>`).join("\n")}\n</urlset>`;
 
 /* ------------------------------------------------------------------ stats */

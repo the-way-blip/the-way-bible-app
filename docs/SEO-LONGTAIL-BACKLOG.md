@@ -329,3 +329,33 @@ quality judgment, not a page problem.
 What to watch: Search Console → Pages → "Excluded by noindex tag" should climb
 toward ~35,000 over a few weeks. Recovery from a site-wide demotion usually
 waits for Google's next broad update; judge it then, not week to week.
+
+## 2026-12-12: finishing the trim
+
+Organic sessions a week: 249 before Oct 26, then 37, 13, 7, 4, 4, 7, 6. Google
+only, not recovered. Googlebot is not blocked (all 200s, about 120 requests a day).
+
+**Found**
+- Of ~31,000 pages Google held, 14 showed a crawl since the trim. A noindex only
+  counts once Google re-reads the page, and those pages had left the sitemap.
+- `/api/seo-crawl` had timed out every hour since early November, so IndexNow had
+  never sent /christmas or /articles, and URLs removed from the sitemap were still
+  marked as in it. Google had not heard of any of those pages on Dec 4.
+- The homepage linked to neither section. Unknown addresses returned 200.
+- /timeline, /hymns, /library and the study guide were the same empty shell to a crawler.
+
+**Changed**
+- `/sitemaps/recrawl.xml` (api/seo-recrawl.js) lists pages Google still holds that
+  are now noindex. TEMPORARY: remove it when empty. It never lists a page Google
+  has not indexed.
+- The crawl job runs sites side by side within a time budget and tracks removals.
+- Five app pages are served with full text (api/_appPages.js). Other app screens
+  send `X-Robots-Tag: noindex`. Rerun `node seo/build-study-guide.mjs` after editing
+  StudyGuide.jsx.
+- No catch-all rewrite any more: **a new app route must be added to the screen list
+  in vercel.json or it 404s** (tests/seo-app-pages.test.mjs checks this).
+- Single hymns and poems stay noindex on purpose: 519 pages of text found on many
+  other sites is the pattern that got the site demoted.
+
+**Watch**: URLs in recrawl.xml falling week by week, "Excluded by noindex" rising,
+and /christmas + /articles leaving "URL is unknown to Google".

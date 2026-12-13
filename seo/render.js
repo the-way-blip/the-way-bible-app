@@ -443,7 +443,7 @@ ${hideSearch ? "" : `<form class="search" action="/bible/search" role="search"><
 ${h}
 </div></main>
 <footer class="bottom"><div class="wrap">
-<span class="apps"><strong>More from TheWay</strong> · <a href="https://scroll.thewaybible.app">Scroll</a> — a verse a day, in a feed · <a href="https://thewaybible.app/kids/">TheWay Kids</a> — the Gospels, for children learning to read · <a href="https://thewaylibrary.com">TheWay Library</a> · <a href="https://thewayhelp.com">TheWay Help</a> · <a href="https://bigrapids.church">TheWay church in Big Rapids</a></span>
+<span class="apps"><strong>More from TheWay</strong> · <a href="https://waybread.app/">Waybread</a> — a verse a day, in a feed · <a href="https://thewaybible.app/kids/">TheWay Kids</a> — the Gospels, for children learning to read · <a href="https://thewaylibrary.com">TheWay Library</a> · <a href="https://thewayhelp.com">TheWay Help</a> · <a href="https://bigrapids.church">TheWay church in Big Rapids</a></span>
 <span>© ${new Date().getFullYear()} TheWay Bible App · Scripture text: ${VERSION_LONG} (public domain)</span>
 <span><a href="/bible">Bible</a> · <a href="/verses-about">Topics</a> · <a href="/christmas">Christmas</a> · <a href="/articles">Articles</a> · <a href="/verse-of-the-day">Verse of the day</a> · <a href="/about">About</a> · <a href="https://churchesinmichigan.com">Find a church</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:dillon@bigrapids.church">Contact</a></span>
 </div></footer>
@@ -471,7 +471,7 @@ const promo = (b, c, v) => `
 <section class="promo">
 <h3>Keep reading in TheWay Bible App</h3>
 <p>Read, study, memorize, journal, and pray — tap any word for its Greek or Hebrew definition, save verses to memorize, and keep a journal. Free on the web and iOS.</p>
-<div class="actions"><a class="btn primary" href="${appHref()}" data-cta="promo-ios">Get the iPhone app</a><a class="btn" href="${b ? appChapterUrl(b, c, v) : "/"}" data-cta="promo-open-app">Open on the web</a><a class="btn" href="https://scroll.thewaybible.app" data-cta="promo-scroll">Try Scroll — the timeless feed</a></div>
+<div class="actions"><a class="btn primary" href="${appHref()}" data-cta="promo-ios">Get the iPhone app</a><a class="btn" href="${b ? appChapterUrl(b, c, v) : "/"}" data-cta="promo-open-app">Open on the web</a><a class="btn" href="https://waybread.app/" data-cta="promo-scroll">Try Waybread — the timeless feed</a></div>
 </section>`;
 
 /* ------------------------------------------------------------------ pages */
@@ -1665,7 +1665,7 @@ function aboutPage() {
 <p class="lead">TheWay Bible is a free Bible app for reading, studying, and memorizing the King James Version. It is made by TheWay, a church ministry in Big Rapids, Michigan.</p>
 <h2>What this is</h2>
 <div class="meaning">
-<p>TheWay publishes a Bible you can read in the browser and, on iPhone, in the app. The same ministry keeps <a href="https://bigrapids.church">TheWay church in Big Rapids</a>, <a href="https://thewaylibrary.com">TheWay Library</a>, <a href="https://thewayhelp.com">TheWay Help</a>, <a href="https://scroll.thewaybible.app">Scroll</a>, and <a href="/kids/">TheWay Kids</a>, a children's reader. The public pages on this site quote Scripture and point back to the app. They are not a second Bible.</p>
+<p>TheWay publishes a Bible you can read in the browser and, on iPhone, in the app. The same ministry keeps <a href="https://bigrapids.church">TheWay church in Big Rapids</a>, <a href="https://thewaylibrary.com">TheWay Library</a>, <a href="https://thewayhelp.com">TheWay Help</a>, <a href="https://waybread.app/">Waybread</a>, and <a href="/kids/">TheWay Kids</a>, a children's reader. The public pages on this site quote Scripture and point back to the app. They are not a second Bible.</p>
 <p>The aim is simple: help a person open the Bible and stay with it. The app is free. The King James text is public domain. We do not sell ads against the reading.</p>
 </div>
 <h2>How the pages are written</h2>

@@ -91,8 +91,8 @@ export default function Bookmarks() {
       )}
       {fromScroll.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-sm font-semibold text-warm-brown">Saved in Scroll</h2>
-          <p className="text-xs text-warm-brown-light mb-3">Verses you saved in the Scroll app, on the same account.</p>
+          <h2 className="text-sm font-semibold text-warm-brown">Saved in Waybread</h2>
+          <p className="text-xs text-warm-brown-light mb-3">Verses you saved in the Waybread app, on the same account.</p>
           <ul className="space-y-2">
             {fromScroll.map((v) => (
               <li key={v.ref}>

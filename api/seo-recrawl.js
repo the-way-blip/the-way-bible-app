@@ -39,6 +39,7 @@ export default async function handler(req, res) {
     return res.status(503).setHeader("Retry-After", "3600").send("Temporarily unavailable");
   }
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=86400");
+  // Short, so a list read just before the daily sync is not served all day.
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=1800");
   return res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u}</loc><lastmod>${CHANGED}</lastmod></url>`).join("\n")}\n</urlset>`);
 }

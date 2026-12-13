@@ -79,7 +79,7 @@ export default defineConfig({
           /^\/devotional(\/|$)/, /^\/how-to-study-the-bible(\/|$)/, /^\/people(\/|$)/,
           /^\/timeline(\/|$)/, /^\/library(\/|$)/, /^\/settings(\/|$)/, /^\/groups(\/|$)/,
           /^\/topics(\/|$)/, /^\/bookmarks(\/|$)/, /^\/meditation(\/|$)/, /^\/auth(\/|$)/,
-          /^\/reset-password(\/|$)/, /^\/welcome(\/|$)/, /^\/commentaries(\/|$)/,
+          /^\/reset-password(\/|$)/, /^\/welcome(\/|$)/, /^\/commentaries(\/|$)/, /^\/hymns(\/|$)/, /^\/poems(\/|$)/,
         ],
         navigateFallbackDenylist: [/^\/verse-of-the-day(\/|$)/,/^\/bible(\/|$)/, /^\/bible-names(\/|$)/, /^\/verses-about(\/|$)/, /^\/strongs(\/|$)/, /^\/christmas(\/|$)/, /^\/articles(\/|$)/, /^\/about(\/|$)/, /^\/sitemap/, /^\/api\//],
         // Runtime caching strategies

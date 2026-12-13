@@ -63,7 +63,7 @@ const REGION_ORDER = Object.keys(REGIONS);
 const byRegion = (a, b) => REGION_ORDER.indexOf(a.r) - REGION_ORDER.indexOf(b.r) || a.s - b.s;
 
 export default function Timeline() {
-  useDocumentTitle("Bible & World Timeline");
+  useDocumentTitle("Bible Timeline with World History");
   const { hash } = useLocation();
   const [params, setParams] = useSearchParams();
   const [events, setEvents] = useState(null);

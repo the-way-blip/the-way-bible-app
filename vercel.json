@@ -93,6 +93,10 @@
       "destination": "/api/bible-page?kind=about"
     },
     {
+      "source": "/sitemaps/recrawl.xml",
+      "destination": "/api/seo-recrawl"
+    },
+    {
       "source": "/sitemaps/:file",
       "destination": "/api/bible-page?kind=sitemap&file=:file"
     },
@@ -193,7 +197,39 @@
       "destination": "/api/app-page?page=login"
     },
     {
-      "source": "/((?!api|data|assets|favicon|manifest|icons|.well-known|bible|bible-names|verses-about|verse-of-the-day|churches|strongs|sitemap|kids|lamp|christmas|articles|about).*)",
+      "source": "/timeline",
+      "destination": "/api/app-page?page=timeline"
+    },
+    {
+      "source": "/how-to-study-the-bible",
+      "destination": "/api/app-page?page=how-to-study-the-bible"
+    },
+    {
+      "source": "/library",
+      "destination": "/api/app-page?page=library"
+    },
+    {
+      "source": "/hymns",
+      "destination": "/api/app-page?page=hymns"
+    },
+    {
+      "source": "/poems",
+      "destination": "/api/app-page?page=poems"
+    },
+    {
+      "source": "/hymns/:item",
+      "destination": "/api/app-page?page=hymns&item=:item"
+    },
+    {
+      "source": "/poems/:item",
+      "destination": "/api/app-page?page=poems&item=:item"
+    },
+    {
+      "source": "/:screen(home|welcome|read|word|memory|journal|progress|onboarding|search|plans|prayers|commentaries|dictionary|devotional|people|library|settings|groups|topics|bookmarks|meditation|reset-password|auth)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:screen(home|welcome|read|word|memory|journal|progress|onboarding|search|plans|prayers|commentaries|dictionary|devotional|people|library|settings|groups|topics|bookmarks|meditation|reset-password|auth)/:rest*",
       "destination": "/index.html"
     }
   ],
@@ -232,6 +268,33 @@
           "value": "public, max-age=604800, stale-while-revalidate=2592000"
         }
       ]
+    },
+    {
+      "source": "/:screen(home|welcome|memory|journal|progress|onboarding|search|plans|prayers|commentaries|dictionary|devotional|people|settings|groups|topics|bookmarks|meditation|reset-password|auth)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/:screen(home|welcome|memory|journal|progress|onboarding|search|plans|prayers|commentaries|dictionary|devotional|people|settings|groups|topics|bookmarks|meditation|reset-password|auth)/:rest*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/library/:rest+",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
     }
   ],
   "crons": [
@@ -252,10 +315,14 @@
       "includeFiles": "seo/data/*.json"
     },
     "api/app-page.js": {
-      "includeFiles": "{dist/index.html,public/data/lexicon.json,public/data/strongs/*.json}"
+      "includeFiles": "{dist/index.html,public/data/lexicon.json,public/data/strongs/*.json,public/data/chrono.json,public/data/timeline.json,public/data/hymns/hymns.json,public/data/poems/poems.json,seo/data/study-guide.html}"
     },
     "api/seo-crawl.js": {
       "maxDuration": 300
+    },
+    "api/seo-recrawl.js": {
+      "includeFiles": "seo/data/*.json",
+      "maxDuration": 60
     }
   }
 }

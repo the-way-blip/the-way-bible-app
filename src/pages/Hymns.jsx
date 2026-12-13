@@ -66,7 +66,7 @@ function Tabs({ kind }) {
 }
 
 function Browse({ kind, items }) {
-  useDocumentTitle(kind === "poems" ? "Poems" : "Hymns");
+  useDocumentTitle(kind === "poems" ? "Classic Christian Poems" : "Public Domain Hymns to Read");
   const [params, setParams] = useSearchParams();
   const q = params.get("q") || "";
   const filter = params.get(kind === "poems" ? "author" : "topic") || "";

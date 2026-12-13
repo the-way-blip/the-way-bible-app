@@ -49,6 +49,15 @@ export function diffSitemap(current, stored) {
   return changed;
 }
 
+/** URLs stored as in the sitemap that it no longer lists. */
+export function removedUrls(current, stored) {
+  const now = new Set(current.map((u) => u.loc));
+  return [...stored.values()].filter((r) => r.in_sitemap !== false && !now.has(r.url)).map((r) => r.url);
+}
+
+/** The temporary list of pages Google should re-read and drop; not pages we want found. */
+export const isRecrawlSitemap = (url) => /\/recrawl\.xml$/.test(url);
+
 /** Turns a URL Inspection API result into the columns stored per URL. */
 export function inspectionRow(result) {
   const r = result?.inspectionResult?.indexStatusResult || {};

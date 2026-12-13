@@ -12,7 +12,7 @@ export default function Library() {
 }
 
 function Shelf() {
-  useDocumentTitle("Library");
+  useDocumentTitle("Free Christian Classics and Confessions");
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 pb-24">
       <h1 className="text-xl font-bold text-warm-brown mb-1">Library</h1>

@@ -51,11 +51,12 @@ const Bookmarks = lazy(() => import("./pages/Bookmarks"));
 function RouteMetadata() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const url = `https://thewaybible.app${pathname}`;
+    // The crawlable page for a Strong's word is /strongs/<id>, as the server's canonical says.
+    const url = `https://thewaybible.app${pathname.replace(/^\/word\/([GH]\d+)$/i, (_, id) => `/strongs/${id.toLowerCase()}`)}`;
     const definitions = [
       ['link[rel="canonical"]', 'link', 'rel', 'canonical', 'href', url],
       ['meta[property="og:url"]', 'meta', 'property', 'og:url', 'content', url],
-      ['meta[name="robots"]', 'meta', 'name', 'robots', 'content', /^\/(login|reset-password|auth|journal|prayers|settings|groups|memory|progress|bookmarks)(\/|$)/.test(pathname) ? 'noindex, follow' : 'index, follow'],
+      ['meta[name="robots"]', 'meta', 'name', 'robots', 'content', /^\/($|word\/|(timeline|how-to-study-the-bible|hymns|poems|library|privacy|terms)$)/.test(pathname) ? 'index, follow' : 'noindex, follow'],
     ];
     for (const [selector, tag, key, name, attribute, value] of definitions) {
       let element = document.querySelector(selector);

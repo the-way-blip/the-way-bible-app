@@ -237,6 +237,18 @@ export function strongsIndexable(id) {
   return Object.values(TOPIC_LISTS).some((L) => L.detail?.items.some((d) => d.strongs === id));
 }
 
+/** Is this verse, chapter or Strong's path a real page that answers noindex? */
+export function isNoindexPath(path) {
+  const s = /^\/strongs\/([gh]\d+)$/.exec(path);
+  if (s) return !!strongsIndex()[s[1].toUpperCase()] && !strongsIndexable(s[1].toUpperCase());
+  const m = /^\/bible\/([^/]+)\/(\d+)(?:\/(\d+)(?:-(\d+))?)?$/.exec(path);
+  const b = m && findBook(m[1]);
+  if (!b || !b.chapters[m[2] - 1]) return false;
+  if (!m[3]) return !chapterIndexable(b, +m[2]);
+  if (+(m[4] || m[3]) > b.chapters[m[2] - 1].length) return false;
+  return !verseIndexable(b, +m[2], +m[3], +(m[4] || m[3]));
+}
+
 /* ------------------------------------------------------------------ text */
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const attr = esc;
@@ -1499,12 +1511,13 @@ ${promo()}`;
 
 function sitemapIndex() {
   const maps = ["/sitemaps/pages.xml", "/sitemaps/strongs-hebrew.xml", "/sitemaps/strongs-greek.xml",
-    ...books().map((b) => `/sitemaps/verses-${b.slug}.xml`)];
+    ...books().map((b) => `/sitemaps/verses-${b.slug}.xml`),
+    "/sitemaps/recrawl.xml"]; // temporary: api/seo-recrawl.js
   return xml(`<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${maps.map((m) => `<sitemap><loc>${SITE}${m}</loc><lastmod>${LASTMOD}</lastmod></sitemap>`).join("\n")}\n</sitemapindex>`);
 }
 function sitemapFile(name) {
   if (name === "pages") {
-    const urls = [["/", "1.0"], ["/bible", "0.9"], ["/verses-about", "0.9"], ["/about", "0.6"], ["/verse-of-the-day", "0.8"], ["/kids/", "0.8"], ["/privacy", "0.3"], ["/terms", "0.3"]];
+    const urls = [["/", "1.0"], ["/bible", "0.9"], ["/verses-about", "0.9"], ["/about", "0.6"], ["/verse-of-the-day", "0.8"], ["/kids/", "0.8"], ["/timeline", "0.9"], ["/how-to-study-the-bible", "0.9"], ["/hymns", "0.7"], ["/poems", "0.7"], ["/library", "0.7"], ["/privacy", "0.3"], ["/terms", "0.3"]];
     for (const t of TOPICS) if (!NOINDEX_TOPICS.has(t.slug)) urls.push([`/verses-about/${t.slug}`, "0.8"]);
     urls.push(["/strongs", "0.9"], ["/king-james-bible", "0.9"], ["/bible-words", "0.9"], ["/bible-statistics", "0.9"]);
     for (const w of WORDS) urls.push([`/bible-words/${w.word.replace(/ /g, "-")}`, "0.7"]);

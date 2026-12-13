@@ -32,11 +32,12 @@ import process from "node:process";
 import crypto from "node:crypto";
 import { Buffer } from "node:buffer";
 import { createClient } from "@supabase/supabase-js";
-import { SITES, DAILY_INSPECTIONS, parseSitemap, diffSitemap, inspectionRow, chunks } from "../seo/crawl.js";
+import { SITES, DAILY_INSPECTIONS, parseSitemap, diffSitemap, removedUrls, isRecrawlSitemap, inspectionRow, chunks } from "../seo/crawl.js";
 
 const DAY = 86400000;
 const SYNC_HOUR_UTC = 6;
 const PER_RUN = Math.floor(DAILY_INSPECTIONS / 24);
+const INSPECT_MS = 200_000; // of the 300 s the function is allowed
 const INDEXNOW_PER_DAY = 10000; // one IndexNow request's limit, per host per day
 
 /* ---------------- Google (service account JWT) ---------------- */
@@ -82,6 +83,7 @@ async function readSitemap(url) {
   if (kind === "urlset") return entries.map((e) => ({ ...e, priority: 0 }));
   const out = [];
   for (const [i, child] of entries.entries()) {
+    if (isRecrawlSitemap(child.loc)) continue;
     const r2 = await fetch(child.loc, { headers: { "User-Agent": "TheWay-SEO-Crawl/1.0" } });
     if (!r2.ok) throw new Error(`${child.loc}: HTTP ${r2.status}`);
     out.push(...parseSitemap(await r2.text()).entries.map((e) => ({ ...e, priority: i })));
@@ -119,7 +121,7 @@ async function upsert(sb, rows) {
 async function storedUrls(sb, site) {
   const out = new Map();
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await sb.from("seo_urls").select("url,lastmod").eq("site", site).order("url").range(from, from + 999);
+    const { data, error } = await sb.from("seo_urls").select("url,lastmod,in_sitemap").eq("site", site).order("url").range(from, from + 999);
     if (error) throw new Error(`seo_urls: ${error.message}`);
     data.forEach((r) => out.set(r.url, r));
     if (data.length < 1000) return out;
@@ -129,12 +131,21 @@ async function storedUrls(sb, site) {
 /* ---------------- daily: sitemap sync + IndexNow ---------------- */
 async function sync(sb, site, dry) {
   const current = await readSitemap(site.sitemap);
-  const changed = diffSitemap(current, await storedUrls(sb, site.id));
+  if (!current.length) throw new Error(`${site.sitemap}: no URLs, leaving the stored list alone`);
+  const stored = await storedUrls(sb, site.id);
+  const changed = diffSitemap(current, stored);
+  // Pages taken out of the sitemap stay stored (recrawl.xml reads them) but are
+  // no longer inspected first or sent to IndexNow ahead of the pages we want.
+  const removed = removedUrls(current, stored);
+  if (!dry) for (const part of chunks(removed, 100)) {
+    const { error } = await sb.from("seo_urls").update({ in_sitemap: false }).eq("site", site.id).in("url", part);
+    if (error) throw new Error(`seo_urls: ${error.message}`);
+  }
   if (!dry && changed.length) {
     await upsert(sb, changed.map((u) => ({ site: site.id, url: u.loc, lastmod: u.lastmod, priority: u.priority, indexnow_at: null, in_sitemap: true })));
   }
   // Send everything not yet accepted by IndexNow (new, changed, or failed before).
-  const { data: pending, error } = await sb.from("seo_urls").select("url").eq("site", site.id).is("indexnow_at", null).limit(INDEXNOW_PER_DAY);
+  const { data: pending, error } = await sb.from("seo_urls").select("url").eq("site", site.id).eq("in_sitemap", true).is("indexnow_at", null).order("priority").order("url").limit(INDEXNOW_PER_DAY);
   if (error) throw new Error(`seo_urls: ${error.message}`);
   let indexnow = { sent: 0 };
   if (pending.length && !dry) {
@@ -150,7 +161,7 @@ async function sync(sb, site, dry) {
       await upsert(sb, pending.map((p) => ({ site: site.id, url: p.url, indexnow_at: at })));
     }
   } else if (dry) indexnow = { wouldSend: pending.length };
-  return { sitemapUrls: current.length, newOrChanged: changed.length, indexnow, google: await checkSubmitted(site, dry) };
+  return { sitemapUrls: current.length, newOrChanged: changed.length, removed: removed.length, indexnow, google: await checkSubmitted(site, dry) };
 }
 
 /* ---------------- hourly: URL inspection ---------------- */
@@ -166,14 +177,18 @@ async function pickUrls(sb, site, n) {
   await take(base().is("checked_at", null).order("priority").order("url"));
   await take(base().neq("verdict", "PASS").lt("checked_at", new Date(Date.now() - 7 * DAY).toISOString()).order("checked_at"));
   await take(base().lt("checked_at", new Date(Date.now() - 30 * DAY).toISOString()).order("checked_at"));
+  // Then pages we removed that Google still had when last asked, to see them go.
+  await take(sb.from("seo_urls").select("url").eq("site", site.id).eq("in_sitemap", false).eq("verdict", "PASS")
+    .lt("checked_at", new Date(Date.now() - 14 * DAY).toISOString()).order("checked_at"));
   return picked;
 }
-async function inspect(sb, site, dry) {
+async function inspect(sb, site, dry, deadline) {
   const urls = await pickUrls(sb, site, PER_RUN);
   if (dry) return { wouldInspect: urls.length };
   const rows = [];
   let failed = 0;
   for (const group of chunks(urls, 5)) {
+    if (Date.now() > deadline) break; // the rest are picked up next hour
     await Promise.all(group.map(async (url) => {
       try {
         const res = await google("POST", "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", { inspectionUrl: url, siteUrl: site.property });
@@ -208,15 +223,19 @@ export default async function handler(req, res) {
   const dry = req.query?.dry === "1";
   const daily = req.query?.sync === "1" || new Date().getUTCHours() === SYNC_HOUR_UTC;
   const out = {};
-  for (const site of SITES) {
+  // Every run used to time out: the sites ran one after another and the run was
+  // only logged at the end. They run side by side now, and stop inspecting with
+  // time left to save and log.
+  const deadline = Date.now() + INSPECT_MS;
+  await Promise.all(SITES.map(async (site) => {
     out[site.id] = {};
     if (daily) {
       try { out[site.id].sync = await sync(sb, site, dry); } catch (e) { out[site.id].syncError = e.message; }
     }
-    try { out[site.id].inspection = await inspect(sb, site, dry); } catch (e) {
+    try { out[site.id].inspection = await inspect(sb, site, dry, deadline); } catch (e) {
       out[site.id].inspectionError = e.status === 403 ? "service account has no access to this property" : e.message;
     }
-  }
+  }));
   if (!dry) await sb.from("seo_runs").insert({ daily, result: out });
   return res.status(200).json({ daily, dry, result: out });
 }

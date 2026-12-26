@@ -224,6 +224,13 @@ export default function Home() {
       )}
 
       <DevotionalCard />
+      <Link to="/plans" className="flex items-center justify-between bg-white rounded-2xl px-4 py-3 mb-4 border border-cream-dark hover:border-gold/30 transition-colors">
+        <span>
+          <span className="block text-sm font-medium text-warm-brown">Reading plans</span>
+          <span className="block text-xs text-warm-brown-light mt-0.5">Read the Bible in a Year, or one chapter a day</span>
+        </span>
+        <span className="text-xs text-gold">Open →</span>
+      </Link>
       <Link to="/how-to-study-the-bible" className="flex items-center justify-between bg-white rounded-2xl px-4 py-3 mb-4 border border-cream-dark hover:border-gold/30 transition-colors">
         <span className="text-sm font-medium text-warm-brown">How to study the Bible</span>
         <span className="text-xs text-gold">Guide →</span>

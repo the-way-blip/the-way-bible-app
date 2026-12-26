@@ -32,6 +32,8 @@ const tabDefs = [
 ];
 
 const moreLinkDefs = [
+  { to: "/plans", labelKey: "nav.plans",
+    icon: <Icon d={<><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></>} className="w-4.5 h-4.5" /> },
   { to: "/memory", labelKey: "nav.memoryVerses",
     icon: <Icon d={<><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></>} className="w-4.5 h-4.5" /> },
   { to: "/journal", labelKey: "nav.journal",

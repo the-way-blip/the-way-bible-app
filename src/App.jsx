@@ -10,6 +10,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import OfflineBanner from "./components/OfflineBanner";
 import InstallPrompt from "./components/InstallPrompt";
 import UpdatePrompt from "./components/UpdatePrompt";
+import ReadingPlanBanner from "./components/ReadingPlanBanner";
 
 // Eagerly loaded (critical path)
 import Home from "./pages/Home";
@@ -108,6 +109,7 @@ export default function App() {
           <ToastProvider>
             <OfflineBanner />
             <InstallPrompt />
+            <ReadingPlanBanner />
             {!Capacitor.isNativePlatform() && <UpdatePrompt />}
             <ErrorBoundary>
             <Suspense fallback={<PageLoader />}>

@@ -303,6 +303,10 @@
       "schedule": "0 5 * * *"
     },
     {
+      "path": "/api/reading-plan-emails",
+      "schedule": "0 * * * *"
+    },
+    {
       "path": "/api/seo-crawl",
       "schedule": "15 * * * *"
     }
@@ -322,6 +326,9 @@
     },
     "api/seo-recrawl.js": {
       "includeFiles": "seo/data/*.json",
+      "maxDuration": 60
+    },
+    "api/reading-plan-emails.js": {
       "maxDuration": 60
     }
   }

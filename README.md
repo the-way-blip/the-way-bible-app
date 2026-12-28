@@ -3,6 +3,10 @@
 React + Vite app (Capacitor for iOS). `npm run dev` to start, `npm run build` to build,
 `npm run ios` to build and open in Xcode.
 
+## Reading plans and daily emails
+
+The app includes **Read the Bible in a Year** and **Read Your Bible Every Day**. Visitors can sign up from the banner on the website and in the iOS app. Daily notes are sent by `/api/reading-plan-emails`. See `docs/READING-PLAN-CAMPAIGN.md` for copy, env vars, and the Supabase migration.
+
 ## 3D Biblical Atlas
 
 Place names in the passage you're reading are detected and linked. Tapping one opens a

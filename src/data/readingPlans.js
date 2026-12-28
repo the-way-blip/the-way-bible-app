@@ -10,6 +10,7 @@
 
 import mcheyneData from "./plans/mcheyne.json";
 import chronoData from "./plans/chronological.json";
+import { getFeaturedPlan, YEAR_PLAN_ID, DAILY_PLAN_ID } from "../../shared/featuredPlans.js";
 
 /* ── Helpers to compactly build chapter ranges ────────────────────────── */
 const range = (book, start, end) => {
@@ -183,6 +184,8 @@ const chronologicalPlan = chronoData.days.map((day) => {
 /* ─────────────────────────────────────────────────────────────────────── */
 
 const PLANS = [
+  getFeaturedPlan(YEAR_PLAN_ID),
+  getFeaturedPlan(DAILY_PLAN_ID),
   {
     id: "john-21",
     name: "Gospel of John",

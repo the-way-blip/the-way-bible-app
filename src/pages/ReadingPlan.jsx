@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import PLANS, { getPlan, getCurrentDay, planDayDate, todaysCalendarDay } from "../data/readingPlans";
 import { useReadingWpm, dayReadings, sumWords, sumVerses, minutesFor, planAverageWords, readingLabel } from "../utils/readingTime";
@@ -16,11 +16,12 @@ export default function ReadingPlan() {
   useDocumentTitle("Reading Plans");
   const t = useT();
   usePageMeta({
-    description: "Structured Bible reading plans — Gospel of John in 21 days, Proverbs in 31, Psalms in 60, NT in 90, the whole Bible in a year, M'Cheyne's classic calendar, or the Bible in chronological order.",
+    description: "Structured Bible reading plans — Read the Bible in a Year, Read Your Bible Every Day, Gospel of John in 21 days, Proverbs in 31, Psalms in 60, NT in 90, M'Cheyne's classic calendar, or the Bible in chronological order.",
     ogTitle: "Reading Plans — TheWay Bible App",
   });
   const { activeRecord, records, loading, startPlan, markDayComplete, stopPlan, resetPlan } = useReadingPlanProgress();
   const [confirmingReset, setConfirmingReset] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
   const showToast = useToast();
 
   // (Above the early return: hooks must run in the same order every render.)
@@ -29,7 +30,21 @@ export default function ReadingPlan() {
     if (activeRecord && !getPlan(activeRecord.id)) {
       stopPlan(activeRecord.id);
     }
-  }, [activeRecord, getPlan, stopPlan]);
+  }, [activeRecord, stopPlan]);
+
+  useEffect(() => {
+    const startId = searchParams.get("start");
+    if (!startId || loading) return;
+    const plan = getPlan(startId);
+    if (!plan) return;
+    if (activeRecord?.id === startId) {
+      setSearchParams({}, { replace: true });
+      return;
+    }
+    startPlan(startId).then(() => {
+      setSearchParams({}, { replace: true });
+    }).catch(() => {});
+  }, [searchParams, loading, activeRecord?.id, startPlan, setSearchParams]);
 
   if (loading) {
     return (
@@ -238,8 +253,13 @@ function ActivePlanView({ plan, record, onMarkComplete, onStop, onReset, showToa
 
       {/* Today's reading */}
       <div className="bg-white rounded-xl border border-cream-dark p-4 mb-4">
-        {dayData?.note && (
+        {dayData?.note && !plan.habit && (
           <p className="text-xs text-warm-brown-light italic mb-3 leading-relaxed">{dayData.note}</p>
+        )}
+        {plan.habit && (
+          <p className="text-xs text-warm-brown-light italic mb-3 leading-relaxed">
+            One chapter today. If yesterday slipped, read this one and keep going — there is no catch-up pile.
+          </p>
         )}
         {dayData?.refs?.length > 0 && (
           <button
@@ -272,7 +292,7 @@ function ActivePlanView({ plan, record, onMarkComplete, onStop, onReset, showToa
                 <span className="min-w-0">
                   <span className="block text-sm font-medium text-warm-brown">{readingLabel(rd.refs)}</span>
                   <span className="block text-[11px] text-warm-brown-light">
-                    {rd.label && <>{t(`plans.label.${rd.label}`, rd.label === "family" ? "Family" : "Secret")} · </>}
+                    {rd.label && <>{t(`plans.label.${rd.label}`, rd.label)} · </>}
                     {verses} {verses === 1 ? t("plans.verse", "verse") : t("plans.verses", "verses")} · {mins} {t("plans.min", "min")}
                   </span>
                 </span>

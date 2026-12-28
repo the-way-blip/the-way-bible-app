@@ -22,6 +22,7 @@ const sidebarLinks = [
   { to: "/hymns", label: "Hymns & Poems", matchPrefix: ["/hymns", "/poems"], icon: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" },
   { to: "/people", label: "People & Timeline", matchPrefix: "/people", icon: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" },
   { to: "/library", label: "Library", matchPrefix: "/library", icon: "M4 4h4v16H4zM10 4h4v16h-4zM16 5l4 1-3 14-4-1z" },
+  { to: "/plans", label: "Reading Plans", icon: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" },
   { to: "/settings", label: "Settings", icon: null, gearIcon: true },
 ];
 

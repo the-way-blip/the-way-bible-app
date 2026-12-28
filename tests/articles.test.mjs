@@ -28,15 +28,30 @@ function follow(pathname) {
 }
 
 describe("articles section", { concurrency: 1 }, () => {
-  test("catalog is the two dated articles, without a draft flag", () => {
+  test("catalog is the dated articles, without a draft flag", () => {
     const all = articlesCatalog();
-    assert.deepEqual(all.map((d) => d.slug), ["bible-fame-fortune-eternity", "bible-wealth-and-eternity"]);
-    assert.deepEqual(all.map((d) => d.publish_date), ["2026-12-03", "2026-12-03"]);
+    assert.deepEqual(all.map((d) => d.slug), [
+      "bible-fame-fortune-eternity",
+      "bible-grace-not-what-we-deserve",
+      "bible-new-year-fresh-start",
+      "bible-wealth-and-eternity",
+    ]);
+    assert.deepEqual(all.map((d) => d.publish_date), ["2026-12-03", "2026-12-28", "2026-12-28", "2026-12-03"]);
     assert.equal(all.find((d) => d.slug === "bible-wealth-and-eternity").h1, "What the Bible Says About Wealth and Eternity");
     assert.equal(all.find((d) => d.slug === "bible-fame-fortune-eternity").h1, "The Bible on Fame, Fortune, and Eternity");
-    for (const name of ["bible-wealth-and-eternity.md", "bible-fame-fortune-eternity.md"]) {
+    assert.equal(all.find((d) => d.slug === "bible-grace-not-what-we-deserve").h1, "Deserve's Got Nothing to Do With It: What the Bible Says About Grace");
+    assert.equal(all.find((d) => d.slug === "bible-new-year-fresh-start").h1, "New Every Morning: What the Bible Says About a Fresh Start in the New Year");
+    for (const name of [
+      "bible-wealth-and-eternity.md",
+      "bible-fame-fortune-eternity.md",
+      "bible-grace-not-what-we-deserve.md",
+      "bible-new-year-fresh-start.md",
+    ]) {
       const raw = fs.readFileSync(new URL(`../seo/content/articles/${name}`, import.meta.url), "utf8");
       assert.equal(raw.includes("status:"), false, name);
+      assert.equal(raw.includes("DRAFT"), false, name);
+      assert.equal(raw.includes("seo_title:"), false, name);
+      assert.equal(raw.includes("news_hook:"), false, name);
     }
   });
 
@@ -134,6 +149,66 @@ describe("articles section", { concurrency: 1 }, () => {
       const odd = render({ kind: "articles", slug: "Bible-Wealth-And-Eternity" });
       assert.equal(odd.status, 301);
       assert.equal(odd.headers.Location, "/articles/bible-wealth-and-eternity");
+      assert.equal(render({ kind: "articles", slug: "bible-grace-not-what-we-deserve" }).status, 404);
+      assert.equal(render({ kind: "articles", slug: "bible-new-year-fresh-start" }).status, 404);
+      const stillEarly = render({ kind: "articles" }).body;
+      assert.ok(!stillEarly.includes("bible-grace-not-what-we-deserve"));
+      assert.ok(!stillEarly.includes("bible-new-year-fresh-start"));
+      const stillEarlyMap = render({ kind: "sitemap", file: "pages" }).body;
+      assert.ok(!stillEarlyMap.includes("/articles/bible-grace-not-what-we-deserve"));
+      assert.ok(!stillEarlyMap.includes("/articles/bible-new-year-fresh-start"));
+
+      on("2026-12-28");
+      const liveIndex = render({ kind: "articles" });
+      assert.equal(liveIndex.status, 200);
+      const newYearAt = liveIndex.body.indexOf('href="/articles/bible-new-year-fresh-start"');
+      const graceAt = liveIndex.body.indexOf('href="/articles/bible-grace-not-what-we-deserve"');
+      const wealthLiveAt = liveIndex.body.indexOf('href="/articles/bible-wealth-and-eternity"');
+      const fameLiveAt = liveIndex.body.indexOf('href="/articles/bible-fame-fortune-eternity"');
+      assert.ok(newYearAt !== -1 && graceAt !== -1 && wealthLiveAt !== -1 && fameLiveAt !== -1);
+      assert.ok(newYearAt < graceAt && graceAt < wealthLiveAt && wealthLiveAt < fameLiveAt);
+      assert.ok(liveIndex.body.includes("Deserve's Got Nothing to Do With It: What the Bible Says About Grace"));
+      assert.ok(liveIndex.body.includes("New Every Morning: What the Bible Says About a Fresh Start in the New Year"));
+      assert.ok(liveIndex.body.includes('datetime="2026-12-28"'));
+
+      const grace = render({ kind: "articles", slug: "bible-grace-not-what-we-deserve" });
+      assert.equal(grace.status, 200);
+      assert.match(meta(grace.body, "robots"), /^index/);
+      assert.match(grace.body, /<title>Deserve's Got Nothing to Do With It: What the Bible Says About Grace \| TheWay Bible<\/title>/);
+      assert.equal(meta(grace.body, "description"), "Clint Eastwood's Unforgiven asked what we deserve. The Bible answers with grace. Verses from Romans, Ephesians, Psalm 103, and Luke 23 on undeserved mercy.");
+      assert.equal(canon(grace.body), "https://thewaybible.app/articles/bible-grace-not-what-we-deserve");
+      assert.equal(prop(grace.body, "og:url"), "https://thewaybible.app/articles/bible-grace-not-what-we-deserve");
+      assert.equal((grace.body.match(/<h1/g) || []).length, 1);
+      assert.ok(grace.body.includes('datetime="2026-12-28"'));
+      assert.ok(grace.body.includes("For all have sinned, and come short of the glory of God"));
+      assert.ok(grace.body.includes('href="/bible/romans/3/23"'));
+      assert.ok(grace.body.includes('href="/bible/luke/23/40-43"'));
+      assert.ok(grace.body.includes("<em>Unforgiven</em>"));
+      const graceLd = jsonld(grace.body)["@graph"].find((n) => n["@type"] === "Article");
+      assert.equal(graceLd.headline, "Deserve's Got Nothing to Do With It: What the Bible Says About Grace");
+      assert.equal(graceLd.datePublished, "2026-12-28");
+      assert.equal(graceLd.url, "https://thewaybible.app/articles/bible-grace-not-what-we-deserve");
+      assert.ok(!grace.body.includes("status:"));
+      assert.ok(!grace.body.includes("DRAFT"));
+
+      const fresh = render({ kind: "articles", slug: "bible-new-year-fresh-start" });
+      assert.equal(fresh.status, 200);
+      assert.match(meta(fresh.body, "robots"), /^index/);
+      assert.match(fresh.body, /<title>New Every Morning: What the Bible Says About a Fresh Start in the New Year \| TheWay Bible<\/title>/);
+      assert.equal(canon(fresh.body), "https://thewaybible.app/articles/bible-new-year-fresh-start");
+      assert.equal(prop(fresh.body, "og:url"), "https://thewaybible.app/articles/bible-new-year-fresh-start");
+      assert.equal((fresh.body.match(/<h1/g) || []).length, 1);
+      assert.ok(fresh.body.includes("They are new every morning: great is thy faithfulness"));
+      assert.ok(fresh.body.includes('href="/bible/lamentations/3/22-23"'));
+      assert.ok(fresh.body.includes('href="/how-to-study-the-bible"'));
+      const freshLd = jsonld(fresh.body)["@graph"].find((n) => n["@type"] === "Article");
+      assert.equal(freshLd.datePublished, "2026-12-28");
+      assert.equal(freshLd.headline, "New Every Morning: What the Bible Says About a Fresh Start in the New Year");
+
+      const liveMap = render({ kind: "sitemap", file: "pages" }).body;
+      assert.ok(liveMap.includes("<loc>https://thewaybible.app/articles/bible-grace-not-what-we-deserve</loc>"));
+      assert.ok(liveMap.includes("<loc>https://thewaybible.app/articles/bible-new-year-fresh-start</loc>"));
+      assert.ok(liveMap.includes("<lastmod>2026-12-28</lastmod>"));
     } finally { reset(); }
   });
 
@@ -172,17 +247,24 @@ describe("articles section", { concurrency: 1 }, () => {
   });
 
   test("every scripture and topic link in the articles resolves", () => {
-    on("2026-12-03");
+    on("2026-12-28");
     try {
       const hrefs = new Set();
-      for (const slug of ["bible-wealth-and-eternity", "bible-fame-fortune-eternity"]) {
+      for (const slug of [
+        "bible-wealth-and-eternity",
+        "bible-fame-fortune-eternity",
+        "bible-grace-not-what-we-deserve",
+        "bible-new-year-fresh-start",
+      ]) {
         const html = render({ kind: "articles", slug }).body;
         for (const m of html.matchAll(/href="(\/(?:bible|verses-about|articles)\/[^"#]*)/g)) hrefs.add(m[1]);
         for (const m of html.matchAll(/href="(\/(?:bible|verses-about|articles))"/g)) hrefs.add(m[1]);
+        for (const m of html.matchAll(/href="(\/how-to-study-the-bible)"/g)) hrefs.add(m[1]);
       }
       assert.ok(hrefs.size > 20, `only ${hrefs.size} links`);
       const bad = [];
       for (const href of hrefs) {
+        if (href === "/how-to-study-the-bible") continue;
         const out = follow(href);
         if (out.status !== 200) bad.push(`${href} -> ${out.status}`);
       }
@@ -191,7 +273,7 @@ describe("articles section", { concurrency: 1 }, () => {
   });
 
   test("meta descriptions are the drafted text", () => {
-    on("2026-12-03");
+    on("2026-12-28");
     try {
       const unescape = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
       for (const d of articlesCatalog()) {
@@ -203,6 +285,8 @@ describe("articles section", { concurrency: 1 }, () => {
   test("dev server routes the section and the shell links it", () => {
     assert.deepEqual(routeToQuery("/articles"), { kind: "articles" });
     assert.deepEqual(routeToQuery("/articles/bible-wealth-and-eternity"), { kind: "articles", slug: "bible-wealth-and-eternity" });
+    assert.deepEqual(routeToQuery("/articles/bible-grace-not-what-we-deserve"), { kind: "articles", slug: "bible-grace-not-what-we-deserve" });
+    assert.deepEqual(routeToQuery("/articles/bible-new-year-fresh-start"), { kind: "articles", slug: "bible-new-year-fresh-start" });
     assert.deepEqual(routeToQuery("/articles/"), { kind: "articles" });
     assert.equal(routeToQuery("/bible/john/3/16").kind, "verse");
     assert.equal(routeToQuery("/christmas").kind, "christmas");

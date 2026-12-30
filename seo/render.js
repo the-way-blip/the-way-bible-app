@@ -44,6 +44,7 @@ import {
   articlesDoc, articlesPublished, articlesHtml, articlesPublishedList, articlesSitemapEntries, articlesCacheControl,
   hasUnpublishedArticles, verseArticleNote, topicArticleNote, formatArticlesDate, ARTICLES_CSS,
 } from "./articles.js";
+import { familySitesHtml, FAMILY_SITES_CSS } from "../shared/familySites.js";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 export const SITE = "https://thewaybible.app";
@@ -381,6 +382,13 @@ footer.bottom .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:spa
 footer.bottom .apps{flex-basis:100%;color:var(--brown-light)}
 footer.bottom .apps strong{font-weight:600;color:var(--brown)}
 footer.bottom a{color:var(--brown-light)}
+${FAMILY_SITES_CSS}
+footer.bottom .family-sites{flex-basis:100%}
+footer.bottom .family-heading{color:var(--brown)}
+footer.bottom .family-site{color:var(--brown);background:var(--paper);border:1px solid var(--line)}
+footer.bottom .family-site:hover{border-color:var(--gold)}
+footer.bottom .family-copy span{color:var(--brown-light)}
+footer.bottom .family-site.is-current{border-color:var(--gold)}
 
 @media(max-width:560px){h1{font-size:28px}.scripture{font-size:20px;padding:20px}nav.main .hide{display:none}}
 `;
@@ -443,6 +451,7 @@ ${hideSearch ? "" : `<form class="search" action="/bible/search" role="search"><
 ${h}
 </div></main>
 <footer class="bottom"><div class="wrap">
+${familySitesHtml()}
 <span class="apps"><strong>More from TheWay</strong> · <a href="https://waybread.app/">Waybread</a> — a verse a day, in a feed · <a href="https://thewaybible.app/kids/">TheWay Kids</a> — the Gospels, for children learning to read · <a href="https://thewaylibrary.com">TheWay Library</a> · <a href="https://thewayhelp.com">TheWay Help</a> · <a href="https://bigrapids.church">TheWay church in Big Rapids</a></span>
 <span>© ${new Date().getFullYear()} TheWay Bible App · Scripture text: ${VERSION_LONG} (public domain)</span>
 <span><a href="/bible">Bible</a> · <a href="/verses-about">Topics</a> · <a href="/christmas">Christmas</a> · <a href="/articles">Articles</a> · <a href="/verse-of-the-day">Verse of the day</a> · <a href="/about">About</a> · <a href="https://churchesinmichigan.com">Find a church</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:dillon@bigrapids.church">Contact</a></span>

@@ -17,6 +17,17 @@ p,li{color:var(--ink)}
 .box{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:20px 0}
 a{color:var(--gold)}
 footer{margin-top:48px;color:var(--muted);font-size:.9rem}
+.family-sites{margin:28px 0 18px;text-align:left}
+.family-heading{margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.family-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.family-site{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;text-decoration:none;min-height:44px;color:var(--ink);border:1px solid var(--line)}
+.family-site:hover{text-decoration:none;border-color:var(--gold)}
+.family-site:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.family-site img{width:40px;height:40px;border-radius:9px;object-fit:cover;flex:none;background:#111}
+.family-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
+.family-copy strong{font-size:13px;font-weight:600;line-height:1.25}
+.family-copy span{font-size:12px;line-height:1.35;color:var(--muted)}
+.family-site.is-current{border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -55,6 +66,7 @@ footer{margin-top:48px;color:var(--muted);font-size:.9rem}
 <h2>Contact</h2>
 <p>Questions? Email <a href="mailto:dillon@bigrapids.church">dillon@bigrapids.church</a>.</p>
 
+<nav class="family-sites" aria-label="TheWay family of sites"><p class="family-heading">TheWay family of sites</p><div class="family-grid"><a class="family-site" href="https://bigrapids.church"><img src="/family/theway.png" alt="TheWay" width="48" height="48" loading="lazy" decoding="async"><span class="family-copy"><strong>TheWay</strong><span>Church in Big Rapids, MI</span></span></a><a class="family-site is-current" href="https://thewaybible.app" aria-current="page"><img src="/family/theway-bible.png" alt="TheWay Bible" width="48" height="48" loading="lazy" decoding="async"><span class="family-copy"><strong>TheWay Bible</strong><span>Read, study, grow, and follow Jesus</span></span></a><a class="family-site" href="https://waybread.app"><img src="/family/waybread.png" alt="Waybread" width="48" height="48" loading="lazy" decoding="async"><span class="family-copy"><strong>Waybread</strong><span>The timeless Bible feed</span></span></a><a class="family-site" href="https://thewaylibrary.com"><img src="/family/theway-library.svg" alt="TheWay Library" width="48" height="48" loading="lazy" decoding="async"><span class="family-copy"><strong>TheWay Library</strong><span>Free public-domain Christian classics</span></span></a><a class="family-site" href="https://thewayhelp.com"><img src="/family/theway-help.png" alt="TheWay Help" width="48" height="48" loading="lazy" decoding="async"><span class="family-copy"><strong>TheWay Help</strong><span>Honest answers and real help for hard moments</span></span></a><a class="family-site" href="https://churchesinmichigan.com"><img src="/family/churches-in-michigan.svg" alt="Churches in Michigan" width="48" height="48" loading="lazy" decoding="async"><span class="family-copy"><strong>Churches in Michigan</strong><span>Free directory of Michigan churches</span></span></a><a class="family-site" href="https://roomofprayer.com"><img src="/family/room-of-prayer.png" alt="Room of Prayer" width="48" height="48" loading="lazy" decoding="async"><span class="family-copy"><strong>Room of Prayer</strong><span>A TheWay ministry</span></span></a></div></nav>
 <footer>TheWay · Big Rapids, Michigan · <a href="https://thewaybible.app">thewaybible.app</a></footer>
 </main>
 </body>

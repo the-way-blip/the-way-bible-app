@@ -5,6 +5,7 @@ import { useAuth } from "../stores/AuthContext";
 import { submitSignUp } from "../services/ghlService";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import Logo from "../components/Logo";
+import FamilySites from "../components/FamilySites";
 
 /**
  * Landing page built on the StoryBrand 7-part framework.
@@ -478,6 +479,9 @@ function Footer() {
             <li><a href="mailto:hello@thewaybible.app" className="hover:text-[#faf7f2]">Contact</a></li>
           </ul>
         </div>
+      </div>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-8">
+        <FamilySites tone="dark" />
       </div>
       <div className="border-t border-[#faf7f2]/10">
         <p className="text-center text-xs text-[#faf7f2]/40 py-4">

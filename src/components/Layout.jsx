@@ -6,6 +6,7 @@ import { AudioProvider } from "../stores/AudioContext";
 import WelcomeTour from "./WelcomeTour";
 import InstallPrompt from "./InstallPrompt";
 import Logo from "./Logo";
+import FamilySites from "./FamilySites";
 import { initReminders } from "../services/reminders";
 
 const sidebarLinks = [
@@ -160,8 +161,9 @@ export default function Layout() {
               <Outlet />
             </PageTransition>
           </AudioProvider>
-          <footer className="text-center text-[10px] text-warm-brown-light/40 pt-4 px-4 pb-4">
-            <p>TheWay Bible App &middot; <a href="/settings" className="hover:text-warm-brown-light inline-flex items-center min-h-[44px]">Settings</a></p>
+          <footer className="pt-6 px-4 pb-4">
+            <FamilySites tone="light" className="max-w-3xl mx-auto mb-4" />
+            <p className="text-center text-[10px] text-warm-brown-light/40">TheWay Bible App &middot; <a href="/settings" className="hover:text-warm-brown-light inline-flex items-center min-h-[44px]">Settings</a></p>
           </footer>
         </main>
       </div>

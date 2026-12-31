@@ -106,3 +106,21 @@ test('public app page handler renders known words, returns 404 for unknown words
   assert.match(request({page:'login'}).body,/noindex, follow/);
   assert.equal(request({page:'privacy'},'HEAD').body,'');
 });
+
+test('in-app reader pages stay noindex and canonicalise to the matching /bible chapter', async () => {
+  const { default: handler } = await import('../api/app-page.js');
+  function request(query, method='GET') {
+    const response={headers:{},setHeader(key,value){this.headers[key]=value;},status(value){this.code=value;return this;},end(value){this.body=value;return this;},redirect(code,url){this.code=code;this.location=url;return this;}};
+    handler({method,query},response);return response;
+  }
+  const genesis = request({page:'read', book:'Genesis', chapter:'1'});
+  assert.equal(genesis.code, 200);
+  assert.match(genesis.body, /noindex, follow/);
+  assert.match(genesis.body, /canonical" href="https:\/\/thewaybible.app\/bible\/genesis\/1"/);
+  assert.equal(genesis.headers['X-Robots-Tag'], 'noindex, follow');
+  const samuel = request({page:'read', book:'1 Samuel', chapter:'3'});
+  assert.match(samuel.body, /canonical" href="https:\/\/thewaybible.app\/bible\/1-samuel\/3"/);
+  const unknown = request({page:'read', book:'Nope', chapter:'1'});
+  assert.match(unknown.body, /canonical" href="https:\/\/thewaybible.app\/bible"/);
+  assert.match(unknown.body, /noindex, follow/);
+});

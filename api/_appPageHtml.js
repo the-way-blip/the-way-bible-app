@@ -1,15 +1,16 @@
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 
 /** Update the built app shell for crawlers without changing client-side routes. */
-export function appPageHtml(template, { title, description, path, content = '', noindex = false }) {
+export function appPageHtml(template, { title, description, path, canonical, content = '', noindex = false }) {
   const url = `https://thewaybible.app${path}`;
+  const canonicalUrl = `https://thewaybible.app${canonical || path}`;
   let html = template.replace(/<title>[\s\S]*?<\/title>/, `<title>${escape(title)}</title>`);
   const values = { description, 'og:title': title, 'twitter:title': title, 'og:description': description, 'twitter:description': description, 'og:url': url };
   for (const [key, value] of Object.entries(values)) {
     const pattern = new RegExp(`<meta (?:name|property)="${key}"[^>]*>`, 'g');
     html = html.replace(pattern, `<meta ${key.startsWith('og:') ? 'property' : 'name'}="${key}" content="${escape(value)}" />`);
   }
-  html = html.replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${escape(url)}" />`);
+  html = html.replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${escape(canonicalUrl)}" />`);
   if (noindex) html = html.replace('</head>', '<meta name="robots" content="noindex, follow" /></head>');
   // The shell's root holds crawlable homepage links (ending in a marker comment);
   // a page with its own content replaces them.

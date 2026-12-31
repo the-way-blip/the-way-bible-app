@@ -9,7 +9,7 @@
         }
       ],
       "destination": "https://thewaybible.app/:path*",
-      "permanent": true
+      "statusCode": 308
     },
     {
       "source": "/about/",
@@ -225,6 +225,14 @@
       "destination": "/api/app-page?page=poems&item=:item"
     },
     {
+      "source": "/read",
+      "destination": "/api/app-page?page=read"
+    },
+    {
+      "source": "/read/:book/:chapter",
+      "destination": "/api/app-page?page=read&book=:book&chapter=:chapter"
+    },
+    {
       "source": "/:screen(home|welcome|read|word|memory|journal|progress|onboarding|search|plans|prayers|commentaries|dictionary|devotional|people|library|settings|groups|topics|bookmarks|meditation|reset-password|auth)",
       "destination": "/index.html"
     },
@@ -289,6 +297,24 @@
     },
     {
       "source": "/library/:rest+",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/read",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/read/:path*",
       "headers": [
         {
           "key": "X-Robots-Tag",

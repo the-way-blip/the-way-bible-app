@@ -5,8 +5,11 @@
  * A page marked noindex stays in Google until Google reads it again, and once it
  * leaves the sitemap there is little reason to. This lists those pages, with the
  * date they changed, so they are read again. It empties itself: a URL drops out
- * when an inspection reports it is no longer indexed. Remove this file, its
- * rewrite and the line in sitemapIndex() (seo/render.js) once it is empty.
+ * when an inspection reports it is no longer indexed.
+ *
+ * It is intentionally omitted from sitemap.xml. Search Console treats a
+ * submitted sitemap URL that answers noindex as an error. The crawl job
+ * already skips this file (seo/crawl.js isRecrawlSitemap).
  *
  * Only pages that answer noindex are listed, checked against the same rules the
  * pages use, so a page put back in the index is never called removed here.

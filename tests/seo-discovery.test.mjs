@@ -11,7 +11,7 @@ test("robots.txt is one rule group and still allows the preview image", () => {
   assert.match(txt, /^User-agent: \*$/m);
   assert.match(txt, /^Allow: \/api\/og$/m);
   assert.match(txt, /^Disallow: \/api\/$/m);
-  assert.match(txt, /^Disallow: \/read\/$/m);
+  assert.doesNotMatch(txt, /^Disallow: \/read\/?$/m);
   const rules = txt.split("\n").filter((line) => line && !line.startsWith("#"));
   assert.ok(rules.indexOf("Allow: /api/og") < rules.indexOf("Disallow: /api/"));
   assert.match(txt, /^Sitemap: https:\/\/thewaybible\.app\/sitemap\.xml$/m);
@@ -22,7 +22,7 @@ test("www host redirects permanently to the apex", () => {
   const cfg = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
   const www = cfg.redirects.find((r) => r.has?.some((h) => h.value === "www.thewaybible.app"));
   assert.ok(www, "www host redirect is missing");
-  assert.equal(www.permanent, true);
+  assert.equal(www.statusCode, 308);
   assert.equal(www.destination, "https://thewaybible.app/:path*");
 });
 

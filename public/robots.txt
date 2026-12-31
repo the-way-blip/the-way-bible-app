@@ -9,12 +9,12 @@
 # crawlers that use the first matching rule still fetch the image.
 # Everything else under /api/ is internal.
 #
-# /read/ is the in-app reader, a JavaScript shell whose canonical is the
-# homepage. The indexable text is at /bible/<book>/<chapter>/<verse>.
+# /read/ is the in-app reader. It stays crawlable so Google can see
+# noindex and the canonical to /bible/<book>/<chapter>. Blocking it in
+# robots.txt would hide those tags. The indexable text is at /bible/.
 
 User-agent: *
 Allow: /api/og
 Disallow: /api/
-Disallow: /read/
 
 Sitemap: https://thewaybible.app/sitemap.xml

@@ -359,3 +359,22 @@ only, not recovered. Googlebot is not blocked (all 200s, about 120 requests a da
 
 **Watch**: URLs in recrawl.xml falling week by week, "Excluded by noindex" rising,
 and /christmas + /articles leaving "URL is unknown to Google".
+
+## 2026-12-31: chapter pages back in the index
+
+Search Console was reporting sitemap URLs with noindex, including
+`/bible/genesis/1` and `/bible/ephesians/1`. Those chapter pages had been
+noindexed in the December trim unless they earned a click, and
+`/sitemaps/recrawl.xml` then listed the noindex URLs inside `sitemap.xml`.
+
+- Every `/bible/<book>/<chapter>` page is indexable again and listed in
+  `sitemaps/pages.xml`. Chapter pages are the core reading URLs.
+- Verse pages and Strong's entries stay on the demand rule. Thin verse pages
+  stay noindex and stay out of the sitemap. Indexing all 31,102 verses is the
+  long-tail flood that lined up with the Oct 26 drop.
+- Hubs (`/bible`, `/verses-about`, `/verse-of-the-day`, `/bible-names`,
+  `/bible-words`, `/strongs`) were already indexable.
+- `recrawl.xml` is no longer listed in the sitemap index. A sitemap of
+  noindex URLs is a mixed signal.
+- `/read/` is crawlable, `noindex,follow`, and canonical to the matching
+  `/bible/<book>/<chapter>` URL.

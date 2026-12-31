@@ -10,6 +10,38 @@
  * "Finishing the trim" in docs/SEO-LONGTAIL-BACKLOG.md).
  */
 import { LIBRARY, formatYear } from "../src/services/libraryService.js";
+import bibleBooks from "../src/data/bibleBooks.js";
+
+const bookSlug = (name) => String(name).trim().toLowerCase().replace(/%20|\s+|_/g, "-");
+
+/** In-app reader URLs duplicate /bible chapter pages. Stay noindex, point canonical at the chapter. */
+export function readPageMetadata(book, chapter) {
+  const raw = book ? decodeURIComponent(String(book)) : "";
+  const found = raw && bibleBooks.find((b) => {
+    const q = raw.toLowerCase();
+    return b.name.toLowerCase() === q || b.abbrev.toLowerCase() === q || bookSlug(b.name) === bookSlug(raw);
+  });
+  const c = parseInt(chapter, 10);
+  if (found && Number.isInteger(c) && c >= 1 && c <= found.chapters) {
+    const canonical = `/bible/${bookSlug(found.name)}/${c}`;
+    const label = `${found.name} ${c}`;
+    return {
+      title: `${label} | TheWay Bible App`,
+      description: `Read ${label} in the King James Version. The indexable chapter text is at ${canonical}.`,
+      path: `/read/${found.name}/${c}`,
+      canonical,
+      noindex: true,
+      content: `<main class="max-w-2xl mx-auto px-4 py-8"><h1>${esc(label)}</h1><p>This is the in-app reader. The crawlable chapter page is <a href="${canonical}">${esc(label)} (KJV)</a>.</p></main>`,
+    };
+  }
+  return {
+    title: "Read the Bible | TheWay Bible App",
+    description: "The in-app Bible reader. Indexable chapter text is at /bible.",
+    path: "/read",
+    canonical: "/bible",
+    noindex: true,
+  };
+}
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const main = (html) => `<main class="max-w-2xl mx-auto px-4 py-8 text-warm-brown">${html}</main>`;

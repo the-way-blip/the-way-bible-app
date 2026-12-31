@@ -66,11 +66,17 @@ test("isNoindexPath agrees with the robots tag each page sends", () => {
   for (const bad of ["/bible/john/99", "/bible/john/3/999", "/bible/nope/1/1", "/strongs/h99999", "/", "/churches/x"]) assert.equal(isNoindexPath(bad), false, bad);
 });
 
-test("the recrawl list is in the sitemap index, routed before the generic sitemap, and ignored by the crawl job", () => {
-  assert.match(render({ kind: "sitemap-index" }).body, /\/sitemaps\/recrawl\.xml/);
+test("the recrawl list stays off the sitemap index, routed before the generic sitemap, and ignored by the crawl job", () => {
+  assert.doesNotMatch(render({ kind: "sitemap-index" }).body, /\/sitemaps\/recrawl\.xml/);
   const at = (s) => cfg.rewrites.findIndex((r) => r.source === s);
   assert.ok(at("/sitemaps/recrawl.xml") >= 0 && at("/sitemaps/recrawl.xml") < at("/sitemaps/:file"));
   assert.ok(isRecrawlSitemap("https://thewaybible.app/sitemaps/recrawl.xml"));
   const stored = new Map([["a", { url: "a", in_sitemap: true }], ["b", { url: "b", in_sitemap: true }], ["c", { url: "c", in_sitemap: false }]]);
   assert.deepEqual(removedUrls([{ loc: "a" }], stored), ["b"]);
+});
+
+test("in-app /read chapter URLs are rewritten to the app-page handler before the SPA shell", () => {
+  const at = (s) => cfg.rewrites.findIndex((r) => r.source === s);
+  assert.ok(at("/read/:book/:chapter") >= 0 && at("/read/:book/:chapter") < at("/:screen(home|welcome|read|word|memory|journal|progress|onboarding|search|plans|prayers|commentaries|dictionary|devotional|people|library|settings|groups|topics|bookmarks|meditation|reset-password|auth)/:rest*"));
+  assert.ok(cfg.headers.some((h) => h.source === "/read/:path*" && h.headers.some((x) => x.key === "X-Robots-Tag" && /noindex/.test(x.value))));
 });

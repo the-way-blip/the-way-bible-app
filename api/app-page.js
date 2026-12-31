@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 import { appPageHtml, lexicalMetadata } from './_appPageHtml.js';
-import { appPage } from './_appPages.js';
+import { appPage, readPageMetadata } from './_appPages.js';
 
 let template;
 let lexicon;
@@ -27,6 +27,7 @@ export default function handler(req, res) {
     template ||= readFileSync(join(process.cwd(), 'dist/index.html'), 'utf8');
     let metadata = Object.hasOwn(pageMeta, req.query.page) ? pageMeta[req.query.page] : null;
     const { page, item } = req.query;
+    if (!metadata && page === 'read') metadata = readPageMetadata(req.query.book, req.query.chapter);
     if (!metadata && typeof page === 'string') metadata = appPage({ page, id: typeof item === 'string' ? item : '' }, load);
     if (typeof req.query.id === 'string' && /^[GH][1-9]\d{0,4}$/i.test(req.query.id)) {
       const id = req.query.id.toUpperCase();
@@ -42,6 +43,7 @@ export default function handler(req, res) {
     metadata ||= {title:'Word not found — TheWay Bible App',description:'This word study entry could not be found.',path:'/word',noindex:true};
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    if (metadata?.noindex) res.setHeader('X-Robots-Tag', 'noindex, follow');
     return res.status(status).end(req.method === 'HEAD' ? '' : appPageHtml(template, metadata));
   } catch {
     // Missing build artifacts should be visible as an operational failure, not a misleading 200.

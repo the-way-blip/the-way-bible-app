@@ -13,31 +13,40 @@ const ESSAY_SLUGS = [
   "surgery", "i-am", "jonah-and-the-whale",
 ];
 
-test("pinned Luke and Psalm pages stay indexable and thin chapters do not", () => {
+test("every chapter page is indexable, including thin chapters, and listed in the sitemap", () => {
   assert.equal(render({ kind: "chapter", book: "luke", chapter: "2" }).status, 200);
   assert.match(robots({ kind: "chapter", book: "luke", chapter: "2" }), /^index/);
   assert.match(robots({ kind: "chapter", book: "psalms", chapter: "23" }), /^index/);
   assert.equal(render({ kind: "chapter", book: "numbers", chapter: "7" }).status, 200);
-  assert.equal(robots({ kind: "chapter", book: "numbers", chapter: "7" }), "noindex,follow");
+  assert.match(robots({ kind: "chapter", book: "genesis", chapter: "1" }), /^index/);
+  assert.match(robots({ kind: "chapter", book: "ephesians", chapter: "1" }), /^index/);
+  assert.match(robots({ kind: "chapter", book: "numbers", chapter: "7" }), /^index/);
   assert.match(robots({ kind: "verse", book: "luke", chapter: "2", verse: "10-11" }), /^index/);
   assert.match(robots({ kind: "verse", book: "john", chapter: "3", verse: "16" }), /^index/);
   assert.match(robots({ kind: "verse", book: "psalms", chapter: "23", verse: "1" }), /^index/);
   const pages = render({ kind: "sitemap", file: "pages" }).body;
   assert.match(pages, /<loc>https:\/\/thewaybible\.app\/bible\/luke\/2<\/loc>/);
   assert.match(pages, /<loc>https:\/\/thewaybible\.app\/bible\/psalms\/23<\/loc>/);
-  assert.doesNotMatch(pages, /<loc>https:\/\/thewaybible\.app\/bible\/numbers\/7<\/loc>/);
+  assert.match(pages, /<loc>https:\/\/thewaybible\.app\/bible\/genesis\/1<\/loc>/);
+  assert.match(pages, /<loc>https:\/\/thewaybible\.app\/bible\/ephesians\/1<\/loc>/);
+  assert.match(pages, /<loc>https:\/\/thewaybible\.app\/bible\/numbers\/7<\/loc>/);
+  const chapterLocs = [...pages.matchAll(/<loc>https:\/\/thewaybible\.app\/bible\/[^<]+<\/loc>/g)]
+    .map((m) => m[0])
+    .filter((loc) => /\/bible\/[^/]+\/\d+<\/loc>$/.test(loc));
+  const chapterCount = books().reduce((n, b) => n + b.chapters.length, 0);
+  assert.equal(chapterLocs.length, chapterCount);
 });
 
-test("the indexable set is between 4,000 and 5,000 URLs", () => {
+test("the indexable set stays well below the old 47,000-URL flood", () => {
   const pages = render({ kind: "sitemap", file: "pages" }).body;
   const pageCount = (pages.match(/<loc>/g) || []).length;
   const strongs = ["strongs-hebrew", "strongs-greek"].reduce((n, file) => n + ((render({ kind: "sitemap", file }).body.match(/<loc>/g) || []).length), 0);
   let verses = 0;
   for (const b of books()) verses += (render({ kind: "sitemap", file: `verses-${b.slug}` }).body.match(/<loc>/g) || []).length;
   const total = pageCount + strongs + verses;
-  assert.ok(total >= 4000 && total <= 5000, `indexable URLs ${total} (pages ${pageCount}, strongs ${strongs}, verses ${verses})`);
+  assert.ok(total >= 5500 && total <= 7000, `indexable URLs ${total} (pages ${pageCount}, strongs ${strongs}, verses ${verses})`);
   assert.ok(strongs < 400, `strongs ${strongs} should be the demand set, not the 20-use set`);
-  assert.ok(pageCount < 900, `pages ${pageCount} should not include every chapter`);
+  assert.ok(pageCount > 1800 && pageCount < 2200, `pages ${pageCount} should include every chapter`);
 });
 
 test("the twelve clicked topic pages carry a 300–500 word essay and a byline", () => {

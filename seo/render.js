@@ -199,11 +199,15 @@ function topicsForChapter(b, c, n = 8) {
  * Dec 2026 trim: the index is the pages with original writing, plus the
  * pages Search Console actually showed between 1 Aug and 31 Oct 2026.
  * seo/data/gsc-keep.json holds that demand (verses at 10+ impressions or any
- * click, Strong's at 10+ impressions or any click, chapters only when they
- * earned a click). A topic link or a high word-count is not enough. Chapter
- * pages are the KJV text with no essay of ours, so they are noindex unless
- * they are pinned or they earned a click. Named pins stay even with zero
- * impressions: Luke 2, Luke 2:11, Luke 2:10-11, John 3:16, Psalm 23.
+ * click, Strong's at 10+ impressions or any click). A topic link or a high
+ * word-count is not enough for a verse or Strong's page.
+ *
+ * Every real /bible/<book>/<chapter> page is indexable. Those chapter URLs
+ * are the core reading pages; Search Console was treating a noindex on
+ * Genesis 1 and Ephesians 1 as a sitemap error. Verse pages stay on the
+ * demand-and-notes rule: 31,102 thin KJV copies are what the Oct 26 drop
+ * was about. Named verse pins stay even with zero impressions:
+ * Luke 2:11, Luke 2:10-11, John 3:16, Psalm 23:1.
  * The 90 entity topic pages in seo/noindex.js are handled there.
  */
 let _keep;
@@ -213,22 +217,20 @@ const keepData = () => (_keep ??= (() => {
     return {
       verses: new Set(k.verses || []),
       strongs: new Set((k.strongs || []).map((id) => String(id).toUpperCase())),
-      chapters: new Set(k.chapters || []),
     };
-  } catch { return { verses: new Set(), strongs: new Set(), chapters: new Set() }; }
+  } catch { return { verses: new Set(), strongs: new Set() }; }
 })());
 /** Passages that must stay indexable even though Aug–Oct showed them nothing. */
 const PIN_VERSES = new Set(["/bible/luke/2/11", "/bible/luke/2/10-11", "/bible/john/3/16", "/bible/psalms/23/1"]);
-const PIN_CHAPTERS = new Set(["/bible/luke/2", "/bible/psalms/23"]);
 export function verseIndexable(b, c, from, to) {
   const url = verseUrl(b, c, from, to);
   if (PIN_VERSES.has(url) || keepData().verses.has(url)) return true;
   // Original study notes are the writing the thin KJV copies do not have.
   return !!meaningFor(b, c, from, to);
 }
+/** Every real chapter page is core content and asks to be indexed. */
 export function chapterIndexable(b, c) {
-  const url = chapterUrl(b, c);
-  return PIN_CHAPTERS.has(url) || keepData().chapters.has(url);
+  return !!(b && b.chapters && b.chapters[c - 1]);
 }
 export function strongsIndexable(id) {
   const e = strongsIndex()[id];
@@ -1140,7 +1142,7 @@ ${gaSearch}${promo()}`;
 /* ------------------------------------------------------------------ sitemaps */
 /* Last date the server-rendered pages changed in a way search engines should
  * re-read (templates, titles, descriptions, listings). Bump it when they do. */
-const LASTMOD = "2026-12-03";
+const LASTMOD = "2026-12-31";
 const urlset = (urls) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p, lm]) => `<url><loc>${SITE}${u}</loc><lastmod>${lm || LASTMOD}</lastmod>${p ? `<priority>${p}</priority>` : ""}</url>`).join("\n")}\n</urlset>`;
 
 /* ------------------------------------------------------------------ stats */
@@ -1520,8 +1522,9 @@ ${promo()}`;
 
 function sitemapIndex() {
   const maps = ["/sitemaps/pages.xml", "/sitemaps/strongs-hebrew.xml", "/sitemaps/strongs-greek.xml",
-    ...books().map((b) => `/sitemaps/verses-${b.slug}.xml`),
-    "/sitemaps/recrawl.xml"]; // temporary: api/seo-recrawl.js
+    ...books().map((b) => `/sitemaps/verses-${b.slug}.xml`)];
+  // recrawl.xml lists pages that answer noindex, so it stays off the index.
+  // Search Console treats a sitemap URL with noindex as an error.
   return xml(`<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${maps.map((m) => `<sitemap><loc>${SITE}${m}</loc><lastmod>${LASTMOD}</lastmod></sitemap>`).join("\n")}\n</sitemapindex>`);
 }
 function sitemapFile(name) {
@@ -1681,7 +1684,7 @@ function aboutPage() {
 <div class="meaning">
 <p>The verse text is the King James Version, unchanged. Study notes are marked as notes from TheWay Bible, separate from the Scripture. A topic page quotes every verse it lists, in full, and links each one to the chapter it comes from. Where a name of God or a story has one passage people mean, that passage is placed first.</p>
 <p>We do not invent quotations, dates, or events. If a page says a name means something, the meaning is the one the passage itself gives or the ordinary sense of the Hebrew or Greek word behind the King James rendering. Corrections go to <a href="mailto:dillon@bigrapids.church">dillon@bigrapids.church</a>. Questions about the app can also go to <a href="mailto:hello@thewaybible.app">hello@thewaybible.app</a>.</p>
-<p>Not every URL is offered to search engines. Chapter pages that are only the Bible text, and Strong's entries nobody searched for, stay on the site for readers and carry a noindex tag. The pages written to be found are the ones with a real passage, a real question, or a note of ours.</p>
+<p>Not every URL is offered to search engines. Every chapter page is indexable. Verse pages without a study note or search demand, and Strong's entries nobody searched for, stay on the site for readers and carry a noindex tag. The pages written to be found are the ones with a real passage, a real question, or a note of ours.</p>
 </div>
 <p class="sub"><a href="/bible">Read the Bible</a> · <a href="/verses-about">Verses by topic</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>`;
   const jsonld = webPageLd([

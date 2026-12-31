@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { Analytics } from "@vercel/analytics/react";
+import bibleBooks from "./data/bibleBooks";
 import { AppProvider } from "./stores/AppContext";
 import { AuthProvider, useAuth } from "./stores/AuthContext";
 import { ToastProvider } from "./components/Toast";
@@ -53,7 +54,20 @@ function RouteMetadata() {
   const { pathname } = useLocation();
   useEffect(() => {
     // The crawlable page for a Strong's word is /strongs/<id>, as the server's canonical says.
-    const url = `https://thewaybible.app${pathname.replace(/^\/word\/([GH]\d+)$/i, (_, id) => `/strongs/${id.toLowerCase()}`)}`;
+    // /read/<book>/<chapter> is the in-app reader; the indexable copy is /bible/<slug>/<chapter>.
+    const read = /^\/read\/([^/]+)\/(\d+)\/?$/.exec(pathname);
+    let canonicalPath = pathname.replace(/^\/word\/([GH]\d+)$/i, (_, id) => `/strongs/${id.toLowerCase()}`);
+    if (read) {
+      const name = decodeURIComponent(read[1]);
+      const book = bibleBooks.find((b) => b.name.toLowerCase() === name.toLowerCase() || b.abbrev.toLowerCase() === name.toLowerCase());
+      const chapter = Number(read[2]);
+      canonicalPath = book && chapter >= 1 && chapter <= book.chapters
+        ? `/bible/${book.name.toLowerCase().replace(/\s+/g, "-")}/${chapter}`
+        : "/bible";
+    } else if (pathname === "/read" || pathname === "/read/") {
+      canonicalPath = "/bible";
+    }
+    const url = `https://thewaybible.app${canonicalPath}`;
     const definitions = [
       ['link[rel="canonical"]', 'link', 'rel', 'canonical', 'href', url],
       ['meta[property="og:url"]', 'meta', 'property', 'og:url', 'content', url],
